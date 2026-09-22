@@ -52,7 +52,7 @@ export default function Page() {
 
   return (
     <main className="">
-      <Navbar />
+      {/*<Navbar />*/}
       <div className="flex h-screen items-center justify-center">
       <div className="mx-auto grid w-full max-w-sm gap-4">
         <ToggleGroup
