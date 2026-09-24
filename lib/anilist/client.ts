@@ -2,7 +2,7 @@ const ANILIST_URL = "https://graphql.anilist.co"
 
 export async function anilistRequest<
   TData,
-  TVariables extends Record<string, unknown> = Record<string, unknown>
+  TVariables extends Record<string, any> = Record<string, unknown>
 >(
   query: string,
   variables?: TVariables
@@ -22,13 +22,13 @@ export async function anilistRequest<
   });
 
   if (!response.ok) {
-    throw new Error(`AniList request failed: ${response.status}`);
+    throw new Error(`anilist request failed: ${response.status}`);
   }
 
   const json = await response.json();
 
   if (json.errors) {
-    throw new Error(json.errors[0]?.message ?? "AniList GraphQL error");
+    throw new Error(json.errors[0].message ?? "unkown anilist graphlq error");
   }
 
   return json.data;

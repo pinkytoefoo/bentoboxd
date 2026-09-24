@@ -30,47 +30,6 @@ type PopularMangaResponse = {
   }
 }
 
-export async function getPopularManga(
-  page = 1,
-  perPage = 10
-): Promise<Manga[]> {
-  const data = await anilistRequest<PopularMangaResponse>(
-    POPULAR_MANGA_QUERY,
-    {
-      page,
-      perPage,
-    }
-  )
-
-  return data.Page.media.map((media) => ({
-    id: String(media.id),
-
-    title:
-      media.title.english ??
-      media.title.romaji ??
-      "Unknown",
-
-    cover:
-      media.coverImage.large ??
-      "/placeholder-manga.jpg",
-
-    score:
-      media.averageScore !== null
-        ? media.averageScore / 10
-        : undefined,
-
-    volumes:
-      media.volumes ?? undefined,
-
-    chapters:
-      media.chapters ?? undefined,
-
-    year:
-      media.startDate?.year ??
-      undefined,
-  }))
-}
-
 type AniListMangaDetails = {
   id: number
 
@@ -120,6 +79,8 @@ type AniListMangaDetails = {
     isGeneralSpoiler: boolean
     isMediaSpoiler: boolean
   }[]
+
+  bannerImage: string
 }
 
 type TrendingMangaResponse = {
@@ -130,6 +91,49 @@ type TrendingMangaResponse = {
 
 type MangaResponse = {
   Media: AniListMangaDetails | null
+}
+
+export async function getPopularManga(
+  page = 1,
+  perPage = 10
+): Promise<Manga[]> {
+  const data = await anilistRequest<PopularMangaResponse>(
+    POPULAR_MANGA_QUERY,
+    {
+      page,
+      perPage,
+    }
+  )
+
+  console.log(data.Page.media[0]);
+
+  return data.Page.media.map((media) => ({
+    id: String(media.id),
+
+    title:
+      media.title.english ??
+      media.title.romaji ??
+      "Unknown",
+
+    cover:
+      media.coverImage.large ??
+      "/placeholder-manga.jpg",
+
+    score:
+      media.averageScore !== null
+        ? media.averageScore / 10
+        : undefined,
+
+    volumes:
+      media.volumes ?? undefined,
+
+    chapters:
+      media.chapters ?? undefined,
+
+    year:
+      media.startDate?.year ??
+      undefined,
+  }))
 }
 
 export async function getManga(
@@ -145,6 +149,8 @@ export async function getManga(
   if (!media) {
     return null
   }
+
+  console.log(media.startDate);
 
   return {
     id: String(media.id),
@@ -197,6 +203,8 @@ export async function getManga(
       isGeneralSpoiler: tag.isGeneralSpoiler,
       isMediaSpoiler: tag.isMediaSpoiler,
     })),
+
+    banner: media.bannerImage
   }
 }
 

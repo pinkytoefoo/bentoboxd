@@ -25,8 +25,8 @@ export default function Navbar() {
       style={{ backgroundColor: "rgba(var(--background), 0.8)" }}
     >
       <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-8">
-        <a href="#" className="text-2xl font-semibold">
-          bento-box
+        <a href="/" className="text-2xl font-semibold">
+          bentoboxd
         </a>
 
         <div className="flex items-center gap-8">

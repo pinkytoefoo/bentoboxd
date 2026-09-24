@@ -20,6 +20,10 @@ export const POPULAR_MANGA_QUERY = `
           large
         }
 
+        startDate {
+          year
+        }
+
         averageScore
         chapters
         volumes
@@ -48,6 +52,10 @@ export const TRENDING_MANGA_QUERY = `
 
         coverImage {
           large
+        }
+
+        startDate {
+          year
         }
 
         averageScore
@@ -143,6 +151,8 @@ export const MANGA_QUERY = `
         isGeneralSpoiler
         isMediaSpoiler
       }
+
+      bannerImage
     }
   }
 `

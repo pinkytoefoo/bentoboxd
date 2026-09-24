@@ -1,7 +1,8 @@
-// app/manga/[id]/page.tsx
+
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { getManga } from "@/lib/anilist/manga"
+import { Star } from "lucide-react"
 
 type MangaPageProps = {
   params: Promise<{
@@ -25,24 +26,30 @@ export default async function MangaPage({ params }: MangaPageProps) {
 
   return (
     <main className="min-h-screen bg-background text-foreground relative pb-16">
-      {/* Blurred Hero Backdrop Canvas */}
-      <div className="absolute top-0 left-0 w-full h-[400px] z-0 overflow-hidden">
+      {/* banner */}
+      <div className="absolute inset-x-0 top-0 h-[520px] overflow-hidden">
         <Image
-          src={manga.cover}
+          src={manga.banner}
           alt=""
           fill
           priority
-          className="object-cover blur-3xl opacity-15 scale-110"
+          className="object-cover object-center scale-105 opacity-50"
+          sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+
+        {/* Darken the banner */}
+        <div className="absolute inset-0 bg-background/30" />
+
+        {/* Fade into page background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/50 to-background" />
+
+        {/* Slight side vignette */}
+        <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-background/30" />
       </div>
-
-      <div className="container mx-auto px-4 pt-24 relative z-10">
-        <div className="grid gap-8 md:grid-cols-[280px_1fr]">
-
-          {/* Left Column: Cover & Quick Actions Stack */}
-          <div className="space-y-4 mx-auto md:mx-0 w-full max-w-[280px]">
-            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-border/60 shadow-2xl bg-muted">
+      <div className="max-w-5xl mx-auto px-4 pt-24 relative z-10">
+        <div className="grid gap-8 md:grid-cols-[280px_1fr] items-start">
+          <div className="space-y-4 mx-auto md:mx-0 w-full max-w-280px">
+            <div className="relative aspect-2/3 w-full overflow-hidden rounded-lg border border-border/60 shadow-2xl bg-muted">
               <Image
                 src={manga.cover}
                 alt={manga.title}
@@ -53,10 +60,10 @@ export default async function MangaPage({ params }: MangaPageProps) {
               />
             </div>
 
-            {/* Placeholder UI for Letterboxd Logging Actions */}
             <div className="bg-muted/40 border border-border/50 rounded-lg p-4 space-y-3 text-center">
-              <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-2 px-4 rounded-md text-sm transition-colors">
-                Log or Rate Manga
+              <button className="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md active:scale-[0.98]">
+                <Star className="h-4 w-4 fill-transparent text-amber-400" />
+                <span>Log or Rate Manga</span>
               </button>
               <div className="text-xs text-muted-foreground flex justify-around border-t border-border/40 pt-3">
                 <div>
@@ -72,7 +79,6 @@ export default async function MangaPage({ params }: MangaPageProps) {
             </div>
           </div>
 
-          {/* Right Column: Information Canvas */}
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-3">
@@ -87,15 +93,14 @@ export default async function MangaPage({ params }: MangaPageProps) {
               </div>
 
               {manga.score !== undefined && (
-                <div className="flex items-center gap-1.5 text-yellow-500 font-medium">
-                  <span className="text-lg">★</span>
+                <div className="flex items-center gap-1.5 font-medium">
+                  <span className="text-lg text-yellow-500">★</span>
                   <span className="text-foreground font-bold">{manga.score.toFixed(1)}</span>
                   <span className="text-muted-foreground text-xs">/10 (AniList)</span>
                 </div>
               )}
             </div>
 
-            {/* Genres Tag Cloud */}
             {manga.genres && (
               <div className="flex flex-wrap gap-1.5">
                 {manga.genres.map((genre) => (
@@ -109,20 +114,21 @@ export default async function MangaPage({ params }: MangaPageProps) {
               </div>
             )}
 
-            {/* Clean HTML Description Segment */}
             {manga.description && (
               <div className="space-y-2 border-t border-border/40 pt-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Synopsis
                 </h2>
+                {/* since description comes as html, i gotta use dangerouslySetInnerHTML */}
+                {/* might change to parsed text later on */}
                 <div
                   className="text-sm leading-relaxed text-muted-foreground max-w-3xl prose prose-invert opacity-90"
                   dangerouslySetInnerHTML={{ __html: manga.description }}
-                />
+                  />
               </div>
             )}
 
-            {/* Tags Drawer Block */}
+            {/* tags block */}
             {manga.tags && manga.tags.length > 0 && (
               <div className="space-y-2 border-t border-border/40 pt-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -138,7 +144,7 @@ export default async function MangaPage({ params }: MangaPageProps) {
                         title={tag.description}
                         className="text-[11px] bg-muted/20 border border-border/60 hover:bg-muted/60 text-foreground/80 px-2 py-0.5 rounded cursor-help transition-colors"
                       >
-                        {tag.name} {tag.rank ? `${tag.rank}%` : ""}
+                        {tag.name}
                       </span>
                     ))}
                 </div>

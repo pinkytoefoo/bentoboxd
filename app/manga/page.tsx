@@ -2,11 +2,11 @@
 import Image from "next/image"
 import Link from "next/link"
 import { getPopularManga, getTrendingManga } from "@/lib/anilist/manga"
+import { Star } from "lucide-react"
 
 export default async function HomePage() {
-  // Fetch data in parallel on the server
   const [popularManga, trendingManga] = await Promise.all([
-    getPopularManga(1, 5),
+    getPopularManga(1, 7),
     getTrendingManga(1, 6),
   ])
 
@@ -14,7 +14,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground pb-12">
-      {/* Cinematic Hero Backdrop Segment */}
+      {/* main manga hero */}
       {heroManga && (
         <div className="relative w-full h-[50vh] md:h-[60vh] overflow-hidden flex items-end border-b border-border/40">
           <div className="absolute inset-0 z-0">
@@ -55,7 +55,7 @@ export default async function HomePage() {
         </div>
       )}
 
-      {/* Main Content Containers */}
+      {/* manga "scrolling" grid containers */}
       <div className="container mx-auto px-4 mt-12 space-y-12">
         {/* Trending Grid */}
         <section className="space-y-4">
@@ -87,6 +87,55 @@ export default async function HomePage() {
                     <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-bold text-yellow-500 border border-yellow-500/30">
                       ★ {manga.score.toFixed(1)}
                     </div>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
+                    {manga.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {manga.year ? `${manga.year}` : "N/A"} • {manga.chapters ? `${manga.chapters} chs` : "Ongoing"}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="container mx-auto px-4 mt-12 space-y-12">
+        {/* Trending Grid */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2">
+            <h2 className="text-xl font-bold tracking-tight uppercase text-muted-foreground/80 text-xs">
+              Most Popular OAT
+            </h2>
+            <Link href="/trending" className="text-xs text-primary hover:underline">
+              Browse all →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {popularManga.map((manga) => (
+              <Link
+                key={manga.id}
+                href={`/manga/${manga.id}`}
+                className="group relative block space-y-2 rounded-lg p-2 border border-transparent hover:border-border/60 hover:bg-muted/30 transition-all duration-200"
+              >
+                <div className="relative aspect-[2/3] w-full rounded-md overflow-hidden shadow-md group-hover:shadow-xl transition-shadow bg-muted">
+                  <Image
+                    src={manga.cover}
+                    alt={manga.title}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
+                    className="object-cover transform group-hover:scale-105 transition-transform duration-300"
+                  />
+                  {manga.score && (
+                    <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white border border-yellow-500/30 backdrop-blur-md">
+                      <Star className="size-3 fill-yellow-400 text-yellow-400" />
+                      {manga.score.toFixed(1)}
+                    </div>
+
                   )}
                 </div>
                 <div className="space-y-1">

@@ -29,4 +29,6 @@ export type MangaDetails = Manga & {
     isGeneralSpoiler?: boolean
     isMediaSpoiler?: boolean
   }[]
+
+  banner: string
 }

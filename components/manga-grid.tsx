@@ -1,5 +1,3 @@
-// components/manga/manga-grid.tsx
-
 import type { Manga } from "@/types/manga"
 import { MangaCard } from "@/components/manga-card"
 
