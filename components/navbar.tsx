@@ -22,29 +22,55 @@ const NAVICONS = [
 export default function Navbar() {
   return (
     <nav
-      className="sticky top-0 z-40 w-full border-b backdrop-blur"
-      style={{ backgroundColor: "rgba(var(--background), 0.8)" }}
+      className="
+        sticky top-0 z-40
+        w-full
+        border-b border-border/40
+        backdrop-blur-xl
+      "
+      style={{ backgroundColor: "rgba(var(--background), 0.85)" }}
     >
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-8">
-        <a href="/" className="text-2xl font-semibold">
+      <div className="mx-auto flex h-20 max-w-5xl items-center gap-8 px-6">
+        <a
+          href="/"
+          className="
+            shrink-0
+            text-2xl
+            font-bold
+            tracking-tight
+          "
+        >
           bentoboxd
         </a>
 
         <SearchBar placeholder="looking for a manga?" />
 
-        <div className="flex shrink-0 items-center gap-5">
+        <div className="flex shrink-0 items-center gap-3">
           {NAVICONS.map((icons) => (
             <Tooltip key={icons.tooltip}>
               <TooltipTrigger render={
                 <a
                   href={icons.url}
-                  className="flex items-center text-muted-foreground transition-colors hover:text-foreground"
+                  className="
+                    flex size-12 items-center justify-center
+                    rounded-2xl
+                    bg-muted/50
+                    text-muted-foreground
+                    shadow-sm
+                    transition-all duration-200
+
+                    hover:bg-muted
+                    hover:text-foreground
+                    hover:shadow-md
+                    active:scale-95
+                  "
                 >
                   <icons.icon className="size-5" />
-                  <span className="sr-only">{icons.tooltip}</span>
+                  <span className="sr-only">
+                    {icons.tooltip}
+                  </span>
                 </a>
               } />
-
               <TooltipContent>
                 <p>{icons.tooltip}</p>
               </TooltipContent>
