@@ -2,7 +2,7 @@ const ANILIST_URL = "https://graphql.anilist.co"
 
 export async function anilistRequest<
   TData,
-  TVariables extends Record<string, any> = Record<string, unknown>
+  TVariables extends Record<string, unknown> = Record<string, unknown>
 >(
   query: string,
   variables?: TVariables

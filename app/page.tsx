@@ -60,7 +60,6 @@ const REVIEWS = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {/* Hero */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28">
           <div className="max-w-3xl">
@@ -125,7 +124,6 @@ export default function Home() {
         <MangaGrid manga={TRENDING_MANGA} />
       </section>
 
-      {/* Community */}
       <section className="border-y border-border bg-muted/20">
         <div className="mx-auto max-w-7xl px-6 py-12 md:px-12">
           <div className="mb-8">

@@ -105,8 +105,6 @@ export async function getPopularManga(
     }
   )
 
-  console.log(data.Page.media[0]);
-
   return data.Page.media.map((media) => ({
     id: String(media.id),
 
@@ -149,8 +147,6 @@ export async function getManga(
   if (!media) {
     return null
   }
-
-  console.log(media.startDate);
 
   return {
     id: String(media.id),

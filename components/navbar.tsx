@@ -3,6 +3,7 @@ import { FileText, Mail, CircleUserRound } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { SiDiscord } from "@icons-pack/react-simple-icons";
+import SearchBar from "./search";
 
 
 const NAVICONS = [
@@ -29,17 +30,21 @@ export default function Navbar() {
           bentoboxd
         </a>
 
-        <div className="flex items-center gap-8">
+        <SearchBar placeholder="looking for a manga?" />
+
+        <div className="flex shrink-0 items-center gap-5">
           {NAVICONS.map((icons) => (
             <Tooltip key={icons.tooltip}>
-              <TooltipTrigger>
+              <TooltipTrigger render={
                 <a
                   href={icons.url}
-                  className="flex items-center gap-2"
+                  className="flex items-center text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <icons.icon className="size-6" />
+                  <icons.icon className="size-5" />
+                  <span className="sr-only">{icons.tooltip}</span>
                 </a>
-              </TooltipTrigger>
+              } />
+
               <TooltipContent>
                 <p>{icons.tooltip}</p>
               </TooltipContent>

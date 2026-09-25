@@ -6,10 +6,7 @@ type MangaGridProps = {
   className?: string
 }
 
-export function MangaGrid({
-  manga,
-  className,
-}: MangaGridProps) {
+export function MangaGrid({ manga, className }: MangaGridProps) {
   return (
     <div
       className={[

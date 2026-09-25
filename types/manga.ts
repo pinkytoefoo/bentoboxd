@@ -1,3 +1,15 @@
+const PublicationStatus = {
+  Completed: "completed",
+  Hiatus: "hiatus",
+  Releasing: "releasing",
+  Cancelled: "cancelled",
+  Upcoming: "upcoming",
+  Unknown: "unknown"
+} as const;
+
+type PublicationStatus = typeof PublicationStatus[keyof typeof PublicationStatus]; 
+// Resulting Type: "PENDING" | "SHIPPED" | "DELIVERED" | "CANCELLED
+
 export type Manga = {
   id: string
   title: string
@@ -8,7 +20,7 @@ export type Manga = {
   year?: number
 
   genres?: string[]
-  status?: "Reading" | "Completed" | "Plan to Read" | "Dropped"
+  status?: PublicationStatus
 }
 
 export type MangaDetails = Manga & {
