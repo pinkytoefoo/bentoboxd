@@ -3,26 +3,27 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { getManga } from "@/lib/anilist/manga"
 import { Star } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 type MangaPageProps = {
-  params: Promise<{
-    id: string
-  }>
+  params: Promise<{id: string}>
 }
 
 export default async function MangaPage({ params }: MangaPageProps) {
-  const { id } = await params
-  const mangaId = Number(id)
+  const { id } = await params;
+  const mangaId = Number(id);
 
   if (!Number.isInteger(mangaId)) {
-    notFound()
+    notFound();
   }
 
-  const manga = await getManga(mangaId)
+  const manga = await getManga(mangaId);
 
   if (!manga) {
-    notFound()
+    notFound();
   }
+
+  console.log(manga);
 
   return (
     <main className="min-h-screen bg-background text-foreground relative pb-16">
@@ -33,18 +34,18 @@ export default async function MangaPage({ params }: MangaPageProps) {
           alt=""
           fill
           priority
-          className="object-cover object-center scale-105 opacity-50"
+          className="object-cover object-center opacity-50"
           sizes="100vw"
         />
 
-        {/* Darken the banner */}
+        {/* darken */}
         <div className="absolute inset-0 bg-background/30" />
 
-        {/* Fade into page background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/50 to-background" />
+        {/* fade into bg */}
+        <div className="absolute inset-0 bg-linear-to-b from-background/10 via-background/50 to-background" />
 
-        {/* Slight side vignette */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-background/30" />
+        {/* slight side vignette */}
+        <div className="absolute inset-0 bg-linear-to-r from-background/30 via-transparent to-background/30" />
       </div>
       <div className="max-w-5xl mx-auto px-4 pt-24 relative z-10">
         <div className="grid gap-8 md:grid-cols-[280px_1fr] items-start">
@@ -92,13 +93,28 @@ export default async function MangaPage({ params }: MangaPageProps) {
                 )}
               </div>
 
-              {manga.score !== undefined && (
-                <div className="flex items-center gap-1.5 font-medium">
-                  <span className="text-lg text-yellow-500">★</span>
-                  <span className="text-foreground font-bold">{manga.score.toFixed(1)}</span>
-                  <span className="text-muted-foreground text-xs">/10 (AniList)</span>
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                {manga.score !== undefined && (
+                  <div className="flex items-center gap-1.5">
+                    <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+                    <span className="font-bold">{manga.score.toFixed(1)}</span>
+                    <span className="text-xs text-muted-foreground">/10</span>
+                  </div>
+                )}
+
+                {manga.status && (
+                  <span className="text-muted-foreground">
+                    {manga.status}
+                  </span>
+                )}
+
+                {/*{manga.format && (
+                  <span className="text-muted-foreground">
+                    {manga.format}
+                  </span>
+                )}*/}
+              </div>
+
             </div>
 
             {manga.genres && (
@@ -137,16 +153,43 @@ export default async function MangaPage({ params }: MangaPageProps) {
                 <div className="flex flex-wrap gap-1.5 max-w-3xl">
                   {manga.tags
                     .filter((tag) => !tag.isGeneralSpoiler && !tag.isMediaSpoiler)
-                    .slice(0, 8)
                     .map((tag) => (
-                      <span
-                        key={tag.id}
-                        title={tag.description}
-                        className="text-[11px] bg-muted/20 border border-border/60 hover:bg-muted/60 text-foreground/80 px-2 py-0.5 rounded cursor-help transition-colors"
-                      >
-                        {tag.name}
-                      </span>
+                      <Tooltip key={tag.id}>
+                        <TooltipTrigger render={
+                          <span
+                            className="
+                              inline-flex items-center
+                              rounded-md
+                              border border-border/60
+                              bg-muted/20
+                              px-2 py-0.5
+                              text-xs font-medium
+                              text-foreground/80
+                              cursor-help
+                              transition-all
+                              hover:border-border
+                              hover:bg-muted/60
+                              hover:text-foreground
+                            "
+                          >
+                            {tag.name}{" "}
+                            <span className="ml-1 text-muted-foreground">
+                              {tag.rank}%
+                            </span>
+                          </span>
+                        }>
+                        </TooltipTrigger>
+
+                        <TooltipContent
+                          side="top"
+                          sideOffset={6}
+                          className="max-w-xs border border-border/60 bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-xl backdrop-blur-md"
+                        >
+                          <p className="leading-relaxed">{tag.description}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     ))}
+
                 </div>
               </div>
             )}

@@ -106,7 +106,7 @@ export default async function HomePage() {
       </div>
 
       <div className="container mx-auto px-4 mt-12 space-y-12">
-        {/* Trending Grid */}
+        {/* popular grid */}
         <section className="space-y-4">
           <div className="flex items-center justify-between border-b border-border/40 pb-2">
             <h2 className="text-xl font-bold tracking-tight uppercase text-muted-foreground/80">

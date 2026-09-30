@@ -1,4 +1,4 @@
-const PublicationStatus = {
+export const PublicationStatus = {
   Completed: "completed",
   Hiatus: "hiatus",
   Releasing: "releasing",
@@ -7,8 +7,7 @@ const PublicationStatus = {
   Unknown: "unknown"
 } as const;
 
-type PublicationStatus = typeof PublicationStatus[keyof typeof PublicationStatus]; 
-// Resulting Type: "PENDING" | "SHIPPED" | "DELIVERED" | "CANCELLED
+export type PublicationStatus = typeof PublicationStatus[keyof typeof PublicationStatus];
 
 export type Manga = {
   id: string

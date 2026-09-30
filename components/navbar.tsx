@@ -1,4 +1,4 @@
-import { FileText, Mail, CircleUserRound } from "lucide-react";
+import { CircleUserRound } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -30,7 +30,7 @@ export default function Navbar() {
       "
       style={{ backgroundColor: "rgba(var(--background), 0.85)" }}
     >
-      <div className="mx-auto flex h-20 max-w-5xl items-center gap-8 px-6">
+      <div className="relative mx-auto flex h-20 max-w-5xl items-center justify-between gap-8 px-6">
         <a
           href="/"
           className="

@@ -1,9 +1,11 @@
-import { dash } from "@better-auth/infra";
+import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
 
 export const auth = betterAuth({
-  // ... your existing config
+  emailAndPassword: {
+    enabled: true
+  },
   plugins: [
-    // ... other plugins
-    dash()
+    nextCookies()
   ]
-})
+});

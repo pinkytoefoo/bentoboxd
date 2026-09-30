@@ -1,7 +1,7 @@
 import { anilistRequest } from "./client"
 import { MANGA_QUERY, POPULAR_MANGA_QUERY, TRENDING_MANGA_QUERY } from "./queries"
 
-import type { Manga, MangaDetails } from "@/types/manga"
+import { Manga, MangaDetails, PublicationStatus } from "@/types/manga"
 
 type AniListManga = {
   id: number
@@ -22,6 +22,8 @@ type AniListManga = {
   startDate: {
     year: number | null
   } | null
+
+  status: PublicationStatus
 }
 
 type PopularMangaResponse = {
@@ -53,7 +55,7 @@ type AniListMangaDetails = {
   volumes: number | null
   chapters: number | null
 
-  status: string | null
+  status: PublicationStatus
 
   startDate: {
     year: number | null
@@ -131,6 +133,8 @@ export async function getPopularManga(
     year:
       media.startDate?.year ??
       undefined,
+
+    status: media.status ?? "Unknown"
   }))
 }
 
@@ -200,7 +204,9 @@ export async function getManga(
       isMediaSpoiler: tag.isMediaSpoiler,
     })),
 
-    banner: media.bannerImage
+    banner: media.bannerImage,
+
+    status: media.status ?? PublicationStatus.Unknown
   }
 }
 
