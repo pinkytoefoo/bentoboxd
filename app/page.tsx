@@ -78,7 +78,7 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Discover manga, keep track of what you're reading,
+              Discover manga, keep track of what you&pos;re reading,
               rate your favorites, and share your thoughts with
               other readers.
             </p>
@@ -160,7 +160,7 @@ export default function Home() {
                 </div>
 
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  "{review.text}"
+                  &quot;{review.text}&quot;
                 </p>
               </article>
             ))}

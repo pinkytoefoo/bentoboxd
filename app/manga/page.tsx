@@ -2,7 +2,6 @@
 import Image from "next/image"
 import Link from "next/link"
 import { getPopularManga, getTrendingManga } from "@/lib/anilist/manga"
-import { Star } from "lucide-react"
 import { MangaCard } from "@/components/manga-card"
 
 export default async function HomePage() {
