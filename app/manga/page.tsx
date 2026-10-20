@@ -1,4 +1,3 @@
-// app/page.tsx
 import Image from "next/image"
 import Link from "next/link"
 import { getPopularManga, getTrendingManga } from "@/lib/anilist/manga"
@@ -8,148 +7,148 @@ export default async function HomePage() {
   const [popularManga, trendingManga] = await Promise.all([
     getPopularManga(1, 7),
     getTrendingManga(1, 6),
-  ]);
+  ])
 
-  const heroManga = popularManga[0];
+  const heroManga = popularManga[0]
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-12">
-      {/* main manga hero */}
+    <main className="min-h-screen bg-background text-foreground">
+      {/* Featured manga hero */}
       {heroManga && (
-        <div className="relative w-full h-[50vh] md:h-[60vh] overflow-hidden flex items-end border-b border-border/40">
-          <div className="absolute inset-0 z-0">
+        <section className="relative isolate flex min-h-[440px] items-end overflow-hidden border-b border-border/50 sm:min-h-[500px] md:min-h-[560px]">
+          {/* Background artwork */}
+          <div className="absolute inset-0 -z-20">
             <Image
               src={heroManga.cover}
-              alt={heroManga.title}
+              alt=""
               fill
               priority
-              className="object-cover object-center blur-2xl opacity-20 scale-110"
+              sizes="100vw"
+              className="scale-110 object-cover object-center opacity-30 blur-2xl"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-transparent" />
           </div>
 
-          <div className="container mx-auto px-4 z-10 pb-8 grid md:grid-cols-[200px_1fr] gap-6 items-end">
-            <div className="hidden md:block relative aspect-[2/3] w-[200px] rounded-md overflow-hidden shadow-2xl border border-border/40">
-              <Image src={heroManga.cover} alt={heroManga.title} fill className="object-cover" />
+          {/* Contrast overlays */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/80 to-background/20" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background/70 via-background/20 to-transparent" />
+
+          <div className="mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pb-10 pt-24 sm:px-6 sm:pb-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:px-8 md:pb-16 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+            {/* Featured cover */}
+            <div className="relative mx-auto hidden aspect-[2/3] w-full max-w-[220px] overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/40 md:block lg:max-w-[260px]">
+              <Image
+                src={heroManga.cover}
+                alt={heroManga.title}
+                fill
+                sizes="(max-width: 1024px) 220px, 260px"
+                className="object-cover"
+              />
             </div>
-            <div className="space-y-6">
-              <span className="space-y-10 text-xs font-bold uppercase tracking-wider text-primary bg-primary/50 px-2.5 py-1 rounded-full">
-                Community Favorite
-              </span>
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight max-w-3xl">
-                {heroManga.title}
-              </h1>
-              <p className="text-muted-foreground text-sm max-w-xl">
-                Track your reading progress, review recent chapters, and customize your collection profile with thousands of fellow fans.
+
+            {/* Featured details */}
+            <div className="max-w-3xl space-y-5">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-primary">
+                  <span className="size-1.5 rounded-full bg-primary" />
+                  Community Favorite
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+                  Featured Manga
+                </p>
+                <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
+                  {heroManga.title}
+                </h1>
+              </div>
+
+              <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
+                Discover your next favorite manga. Track your reading
+                progress, explore reviews, and build your collection
+                alongside fellow fans.
               </p>
-              <div className="pt-2">
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href={`/manga/${heroManga.id}`}
-                  className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  View Details & Reviews
+                  Explore Manga
+                  <span className="ml-2" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+
+                <Link
+                  href="/trending"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border/70 bg-background/40 px-5 py-2.5 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Explore Trending
                 </Link>
               </div>
             </div>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* manga "scrolling" grid containers */}
-      <div className="container mx-auto px-4 mt-12 space-y-12">
-        {/* Trending Grid */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2">
-            <h2 className="text-xl font-bold tracking-tight uppercase text-muted-foreground/80">
-              Trending Right Now
-            </h2>
-            <Link href="/trending" className="text-s text-sidebar-primary hover:underline">
-              Browse all →
+      {/* Manga collections */}
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 sm:py-12 md:space-y-16 md:px-8 md:py-14">
+        {/* Trending */}
+        <section aria-labelledby="trending-heading" className="space-y-5">
+          <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                What readers love
+              </p>
+              <h2
+                id="trending-heading"
+                className="text-xl font-bold tracking-tight sm:text-2xl"
+              >
+                Trending Right Now
+              </h2>
+            </div>
+
+            <Link
+              href="/trending"
+              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              View all <span aria-hidden="true">→</span>
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6">
             {trendingManga.map((manga) => (
               <MangaCard key={manga.id} manga={manga} />
-              // <Link
-              //   key={manga.id}
-              //   href={`/manga/${manga.id}`}
-              //   className="group relative block space-y-2 rounded-lg p-2 border border-transparent hover:border-border/60 hover:bg-muted/30 transition-all duration-200"
-              // >
-              //   <div className="relative aspect-[2/3] w-full rounded-md overflow-hidden shadow-md group-hover:shadow-xl transition-shadow bg-muted">
-              //     <Image
-              //       src={manga.cover}
-              //       alt={manga.title}
-              //       fill
-              //       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
-              //       className="object-cover transform group-hover:scale-105 transition-transform duration-300"
-              //     />
-              //     {manga.score && (
-              //       <div className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[10px] font-bold text-yellow-500 border border-yellow-500/30">
-              //         ★ {manga.score.toFixed(1)}
-              //       </div>
-              //     )}
-              //   </div>
-              //   <div className="space-y-1">
-              //     <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
-              //       {manga.title}
-              //     </h3>
-              //     <p className="text-xs text-muted-foreground">
-              //       {manga.year ? `${manga.year}` : "N/A"} • {manga.chapters ? `${manga.chapters} chs` : "Ongoing"}
-              //     </p>
-              //   </div>
-              // </Link>
             ))}
           </div>
         </section>
-      </div>
 
-      <div className="container mx-auto px-4 mt-12 space-y-12">
-        {/* popular grid */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2">
-            <h2 className="text-xl font-bold tracking-tight uppercase text-muted-foreground/80">
-              Most Popular OAT
-            </h2>
-            <Link href="/trending" className="text-s text-sidebar-primary hover:underline">
-              Browse all →
+        {/* Popular */}
+        <section aria-labelledby="popular-heading" className="space-y-5">
+          <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                All-time favorites
+              </p>
+              <h2
+                id="popular-heading"
+                className="text-xl font-bold tracking-tight sm:text-2xl"
+              >
+                Most Popular
+              </h2>
+            </div>
+
+            <Link
+              href="/trending"
+              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              View all <span aria-hidden="true">→</span>
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6">
             {popularManga.slice(1).map((manga) => (
               <MangaCard key={manga.id} manga={manga} />
-
-              // <Link
-              //   key={manga.id}
-              //   href={`/manga/${manga.id}`}
-              //   className="group relative block space-y-2 rounded-lg p-2 border border-transparent hover:border-border/60 hover:bg-muted/30 transition-all duration-200"
-              // >
-              //   <div className="relative aspect-[2/3] w-full rounded-md overflow-hidden shadow-md group-hover:shadow-xl transition-shadow bg-muted">
-              //     <Image
-              //       src={manga.cover}
-              //       alt={manga.title}
-              //       fill
-              //       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 16vw"
-              //       className="object-cover transform group-hover:scale-105 transition-transform duration-300"
-              //     />
-              //     {manga.score && (
-              //       <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white border border-yellow-500/30 backdrop-blur-md">
-              //         <Star className="size-3 fill-yellow-400 text-yellow-400" />
-              //         {manga.score.toFixed(1)}
-              //       </div>
-
-              //     )}
-              //   </div>
-              //   <div className="space-y-1">
-              //     <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
-              //       {manga.title}
-              //     </h3>
-              //     <p className="text-xs text-muted-foreground">
-              //       {manga.year ? `${manga.year}` : "N/A"} • {manga.chapters ? `${manga.chapters} chs` : "Ongoing"}
-              //     </p>
-              //   </div>
-              // </Link>
             ))}
           </div>
         </section>

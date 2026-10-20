@@ -1,19 +1,33 @@
-
-import Image from "next/image"
-import { notFound } from "next/navigation"
-import { getManga } from "@/lib/anilist/manga"
-import { Star } from "lucide-react"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { and, eq } from "drizzle-orm";
+import { getManga } from "@/lib/anilist/manga";
+import {
+  Star,
+  BookOpen,
+  Library,
+  CalendarDays,
+} from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { auth } from "@/lib/auth";
+import { db } from "@/drizzle/db";
+import { mangaEntry } from "@/drizzle/schemas/manga";
+import { StashButton } from "./_components/stash-button";
 
 type MangaPageProps = {
-  params: Promise<{id: string}>
-}
+  params: Promise<{ id: string }>;
+};
 
 export default async function MangaPage({ params }: MangaPageProps) {
   const { id } = await params;
   const mangaId = Number(id);
 
-  if (!Number.isInteger(mangaId)) {
+  if (!Number.isInteger(mangaId) || mangaId <= 0) {
     notFound();
   }
 
@@ -23,180 +37,229 @@ export default async function MangaPage({ params }: MangaPageProps) {
     notFound();
   }
 
-  console.log(manga);
+  const genres = manga.genres ?? [];
+  const tags = (manga.tags ?? []).filter(
+    (tag) => !tag.isGeneralSpoiler && !tag.isMediaSpoiler
+  );
 
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  const [myEntry] = session
+    ? await db
+        .select({ status: mangaEntry.status })
+        .from(mangaEntry)
+        .where(
+          and(
+            eq(mangaEntry.userId, session.user.id),
+            eq(mangaEntry.mangaId, mangaId)
+          )
+        )
+        .limit(1) : [];
+
+  console.log(session?.user.username);  
+  
   return (
-    <main className="min-h-screen bg-background text-foreground relative pb-16">
+    <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
       {/* banner */}
-      <div className="absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-        <Image
-          src={manga.banner}
-          alt=""
-          fill
-          priority
-          className="object-cover object-center opacity-50"
-          sizes="100vw"
-        />
+      {manga.banner && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[460px]">
+          <Image
+            src={manga.banner}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center opacity-30"
+          />
+          <div className="absolute inset-0 bg-background/35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/65 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/50 via-transparent to-background/50" />
+        </div>
+      )}
 
-        {/* darken */}
-        <div className="absolute inset-0 bg-background/30" />
-
-        {/* fade into bg */}
-        <div className="absolute inset-0 bg-linear-to-b from-background/10 via-background/50 to-background" />
-
-        {/* slight side vignette */}
-        <div className="absolute inset-0 bg-linear-to-r from-background/30 via-transparent to-background/30" />
-      </div>
-      <div className="max-w-5xl mx-auto px-4 pt-24 relative z-10">
-        <div className="grid gap-8 md:grid-cols-[280px_1fr] items-start">
-          <div className="space-y-4 mx-auto md:mx-0 w-full max-w-280px">
-            <div className="relative aspect-2/3 w-full overflow-hidden rounded-lg border border-border/60 shadow-2xl bg-muted">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+        <div className="grid items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+          {/* cover and user actions */}
+          <aside className="mx-auto w-full max-w-[280px] space-y-4 lg:sticky lg:top-8 lg:mx-0">
+            <div className="group relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-muted shadow-2xl shadow-black/20">
               <Image
                 src={manga.cover}
-                alt={manga.title}
+                alt={`${manga.title} cover`}
                 fill
                 priority
-                className="object-cover"
                 sizes="280px"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
               />
+              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
             </div>
 
-            <div className="bg-muted/40 border border-border/50 rounded-lg p-4 space-y-3 text-center">
-              <button className="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md active:scale-[0.98]">
-                <Star className="h-4 w-4 fill-transparent text-amber-400" />
-                <span>Log or Rate Manga</span>
+            <div className="space-y-3 rounded-xl border border-border/70 bg-card/90 p-4 shadow-lg backdrop-blur-xl">
+              <div className="flex items-center gap-2">
+                <Library className="h-4 w-4 text-primary" />
+                <h2 className="text-sm font-semibold">Your collection</h2>
+              </div>
+
+              {/* add to stash (client component) */}
+              <StashButton
+                mangaId={mangaId}
+                initialStatus={myEntry?.status ?? null}
+                isSignedIn={!!session}
+              />
+
+              {/* placeholder: implement rating separately */}
+              <button
+                type="button"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/70 px-4 py-3 text-sm font-medium transition hover:border-primary/50 hover:bg-muted"
+              >
+                <Star className="h-4 w-4 text-amber-400" />
+                rate manga
               </button>
-              <div className="text-xs text-muted-foreground flex justify-around border-t border-border/40 pt-3">
-                <div>
-                  <div className="font-bold text-foreground">{manga.chapters ?? "—"}</div>
-                  <div>Chapters</div>
+
+              <p className="text-center text-xs leading-relaxed text-muted-foreground">
+                keep track of the manga you love.
+              </p>
+
+              <div className="grid grid-cols-2 divide-x divide-border border-t border-border pt-4">
+                <div className="px-2 text-center">
+                  <BookOpen className="mx-auto mb-1.5 h-4 w-4 text-muted-foreground" />
+                  <p className="text-lg font-bold tabular-nums">
+                    {manga.chapters ?? "—"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">chapters</p>
                 </div>
-                <div className="border-r border-border/40" />
-                <div>
-                  <div className="font-bold text-foreground">{manga.volumes ?? "—"}</div>
-                  <div>Volumes</div>
+                <div className="px-2 text-center">
+                  <Library className="mx-auto mb-1.5 h-4 w-4 text-muted-foreground" />
+                  <p className="text-lg font-bold tabular-nums">
+                    {manga.volumes ?? "—"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">volumes</p>
                 </div>
               </div>
             </div>
-          </div>
+          </aside>
 
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-                  {manga.title}
-                </h1>
-                {manga.year && (
-                  <span className="text-xl text-muted-foreground font-light">
-                    ({manga.year})
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                {manga.score !== undefined && (
-                  <div className="flex items-center gap-1.5">
-                    <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                    <span className="font-bold">{manga.score.toFixed(1)}</span>
-                    <span className="text-xs text-muted-foreground">/10</span>
-                  </div>
-                )}
-
+          {/* details */}
+          <section className="min-w-0 space-y-8 pt-1">
+            <header className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
                 {manga.status && (
-                  <span className="text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                     {manga.status}
                   </span>
                 )}
-
-                {/*{manga.format && (
-                  <span className="text-muted-foreground">
-                    {manga.format}
+                {manga.year && (
+                  <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    {manga.year}
                   </span>
-                )}*/}
+                )}
               </div>
 
-            </div>
+              <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                {manga.title}
+              </h1>
 
-            {manga.genres && (
-              <div className="flex flex-wrap gap-1.5">
-                {manga.genres.map((genre) => (
-                  <span
-                    key={genre}
-                    className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/40"
-                  >
-                    {genre}
-                  </span>
-                ))}
-              </div>
-            )}
+              {manga.score !== undefined && manga.score !== null && (
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="text-base font-bold tabular-nums">
+                      {manga.score.toFixed(1)}
+                    </span>
+                    <span className="text-xs text-muted-foreground">/ 10</span>
+                  </div>
+                </div>
+              )}
 
+              {genres.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {genres.map((genre) => (
+                    <span
+                      key={genre}
+                      className="rounded-full border border-border/70 bg-card/60 px-3 py-1.5 text-xs font-medium text-foreground/80 transition-colors hover:bg-muted"
+                    >
+                      {genre}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </header>
+
+            {/* synopsis */}
             {manga.description && (
-              <div className="space-y-2 border-t border-border/40 pt-4">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Synopsis
-                </h2>
-                {/* since description comes as html, i gotta use dangerouslySetInnerHTML */}
-                {/* might change to parsed text later on */}
+              <section className="space-y-4 border-t border-border/70 pt-6">
+                <div className="flex items-center gap-2">
+                  <div className="h-5 w-1 rounded-full bg-primary" />
+                  <h2 className="text-lg font-semibold tracking-wide">
+                    synopsis
+                  </h2>
+                </div>
+
                 <div
-                  className="text-sm leading-relaxed text-muted-foreground max-w-3xl prose prose-invert opacity-90"
-                  dangerouslySetInnerHTML={{ __html: manga.description }}
-                  />
-              </div>
+                  className="
+                    manga-synopsis max-w-3xl text-[15px] leading-7
+                    text-muted-foreground
+                    [&_p]:mb-4 [&_p:last-child]:mb-0
+                    [&_strong]:font-semibold [&_strong]:text-foreground
+                    [&_em]:text-foreground/90
+                    [&_a]:text-primary [&_a]:underline
+                    [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6
+                    [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6
+                    [&_li]:my-1
+                  "
+                  dangerouslySetInnerHTML={{
+                    __html: manga.description,
+                  }}
+                />
+              </section>
             )}
 
-            {/* tags block */}
-            {manga.tags && manga.tags.length > 0 && (
-              <div className="space-y-2 border-t border-border/40 pt-4">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Top Themes & Tags
-                </h2>
-                <div className="flex flex-wrap gap-1.5 max-w-3xl">
-                  {manga.tags
-                    .filter((tag) => !tag.isGeneralSpoiler && !tag.isMediaSpoiler)
-                    .map((tag) => (
-                      <Tooltip key={tag.id}>
-                        <TooltipTrigger render={
-                          <span
-                            className="
-                              inline-flex items-center
-                              rounded-md
-                              border border-border/60
-                              bg-muted/20
-                              px-2 py-0.5
-                              text-xs font-medium
-                              text-foreground/80
-                              cursor-help
-                              transition-all
-                              hover:border-border
-                              hover:bg-muted/60
-                              hover:text-foreground
-                            "
-                          >
-                            {tag.name}{" "}
-                            <span className="ml-1 text-muted-foreground">
+            {/* tags */}
+            {tags.length > 0 && (
+              <section className="space-y-4 border-t border-border/70 pt-6">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <h2 className="text-lg font-semibold tracking-wide">
+                      themes & tags
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      explore the themes found in this manga.
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                    {tags.length} tags
+                  </span>
+                </div>
+
+                <div className="flex max-w-4xl flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <Tooltip key={tag.id}>
+                      <TooltipTrigger
+                        render={
+                          <span className="inline-flex cursor-help items-center gap-2 rounded-lg border border-border/70 bg-card/50 px-3 py-2 text-sm text-foreground/80 transition hover:border-primary/40 hover:bg-muted">
+                            <span>{tag.name}</span>
+                            <span className="text-xs tabular-nums text-muted-foreground">
                               {tag.rank}%
                             </span>
                           </span>
-                        }>
-                        </TooltipTrigger>
-
-                        <TooltipContent
-                          side="top"
-                          sideOffset={6}
-                          className="max-w-xs border border-border/60 bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-xl backdrop-blur-md"
-                        >
-                          <p className="leading-relaxed">{tag.description}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    ))}
-
+                        }
+                      />
+                      <TooltipContent
+                        side="top"
+                        sideOffset={6}
+                        className="max-w-xs border border-border bg-popover px-3 py-2 text-sm leading-relaxed text-popover-foreground shadow-xl"
+                      >
+                        {tag.description || tag.name}
+                      </TooltipContent>
+                    </Tooltip>
+                  ))}
                 </div>
-              </div>
+              </section>
             )}
-          </div>
-
+          </section>
         </div>
       </div>
     </main>
-  )
+  );
 }

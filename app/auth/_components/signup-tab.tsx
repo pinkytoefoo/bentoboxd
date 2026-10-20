@@ -93,7 +93,7 @@ export function SignupTab({
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
-                  type="text"
+                  type="email"
                   placeholder="you@email.com"
                   autoComplete="you@email.com"
                   {...register("email")}

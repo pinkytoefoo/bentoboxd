@@ -58,7 +58,7 @@ export function LoginTab({
       const { error } = await authClient.signIn.username({
         username: values.username,
         password: values.password,
-        callbackURL: "/profile",
+        callbackURL: "/manga",
       });
 
       if (error) {
