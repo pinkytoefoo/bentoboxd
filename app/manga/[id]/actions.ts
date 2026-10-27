@@ -4,10 +4,11 @@ import { z } from "zod";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
 import { manga, mangaEntry, stashStatus } from "@/drizzle/schemas/manga";
 import { getManga } from "@/lib/anilist/manga";
+import{ toast } from "sonner";
 
 const schema = z.object({
   mangaId: z.number().int().positive(),
@@ -21,6 +22,7 @@ async function requireUser() {
 
 export async function setStash(input: z.infer<typeof schema>) {
   const user = await requireUser();
+  toast.error("sign in to use your stash.")
   if (!user) return { error: "Sign in to use your stash." };
 
   const parsed = schema.safeParse(input);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -22,6 +23,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { SocialAuthButtons } from "./social-auth-buttons";
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),
@@ -164,7 +167,10 @@ export function LoginTab({
             </FieldGroup>
           </form>
         </CardContent>
-      </Card>
+        <CardFooter>
+          <SocialAuthButtons />
+        </CardFooter>
+        </Card>
 
       <FieldDescription className="px-6 text-center">
         By signing in, you agree to our{" "}

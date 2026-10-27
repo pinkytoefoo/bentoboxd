@@ -5,7 +5,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import SearchBar from "./search";
 
 import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
+import ProfileDropdown from './profile-dropdown';
+import { sensitiveSessionMiddleware } from "better-auth/api";
 
 const NAVICONS = [
   {
@@ -68,29 +70,7 @@ export default async function Navbar() {
           ))}
 
           {session ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <a
-                    href="/profile"
-                    aria-label="Profile"
-                    className="
-                      flex size-12 items-center justify-center
-                      rounded-2xl bg-muted/50
-                      text-muted-foreground shadow-sm
-                      transition-all duration-200
-                      hover:bg-muted hover:text-foreground
-                      hover:shadow-md active:scale-95
-                    "
-                  >
-                    <CircleUserRound className="size-5" />
-                  </a>
-                }
-              />
-              <TooltipContent>
-                <p>Profile</p>
-              </TooltipContent>
-            </Tooltip>
+            <ProfileDropdown username={session.user.displayUsername!} />
           ) : (
             <div className="flex items-center gap-2">
               <a

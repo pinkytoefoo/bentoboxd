@@ -4,7 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
@@ -95,7 +95,7 @@ export function SignupTab({
                   id="email"
                   type="email"
                   placeholder="you@email.com"
-                  autoComplete="you@email.com"
+                  autoComplete="email"
                   {...register("email")}
                 />
                 {errors.email && (

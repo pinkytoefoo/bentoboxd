@@ -14,7 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
 import { mangaEntry } from "@/drizzle/schemas/manga";
 import { StashButton } from "./_components/stash-button";
