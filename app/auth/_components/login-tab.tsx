@@ -33,10 +33,7 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
-export function LoginTab({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function LoginTab({ className, ...props }: React.ComponentProps<"div">) {
   const [loginError, setLoginError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -73,15 +70,10 @@ export function LoginTab({
   }
 
   return (
-    <div
-      className={cn("flex flex-col gap-6", className)}
-      {...props}
-    >
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">
-            Welcome back
-          </CardTitle>
+          <CardTitle className="text-xl">Welcome back</CardTitle>
           <CardDescription>
             Enter your username and password to sign in.
           </CardDescription>
@@ -91,9 +83,7 @@ export function LoginTab({
           <form onSubmit={handleSubmit(handleLogin)}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="username">
-                  Username
-                </FieldLabel>
+                <FieldLabel htmlFor="username">Username</FieldLabel>
                 <Input
                   id="username"
                   type="text"
@@ -110,9 +100,7 @@ export function LoginTab({
 
               <Field>
                 <div className="flex items-center justify-between">
-                  <FieldLabel htmlFor="password">
-                    Password
-                  </FieldLabel>
+                  <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
                     href="/forgot-password"
                     className="text-sm underline-offset-4 hover:underline"
@@ -156,10 +144,7 @@ export function LoginTab({
 
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
-                  <a
-                    href="/signup"
-                    className="underline underline-offset-4"
-                  >
+                  <a href="/signup" className="underline underline-offset-4">
                     Create an account
                   </a>
                 </FieldDescription>
@@ -170,12 +155,11 @@ export function LoginTab({
         <CardFooter>
           <SocialAuthButtons />
         </CardFooter>
-        </Card>
+      </Card>
 
       <FieldDescription className="px-6 text-center">
-        By signing in, you agree to our{" "}
-        <a href="/terms">Terms of Service</a> and{" "}
-        <a href="/privacy">Privacy Policy</a>.
+        By signing in, you agree to our <a href="/terms">Terms of Service</a>{" "}
+        and <a href="/privacy">Privacy Policy</a>.
       </FieldDescription>
     </div>
   );

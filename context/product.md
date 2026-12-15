@@ -1,0 +1,43 @@
+# Product direction
+
+## Purpose
+
+**Confirmed:** bentoboxd is a manga rating and community platform inspired by Letterboxd and PassportDex. The initial MVP centers on custom profiles and a complete rating system. Later releases add manga-page comments, followed potentially by channels for community discussion. Affiliate links on manga pages are the intended revenue source.
+
+**Recommended positioning:** a place to record your manga taste, discover what to read next, and find legitimate places to read or buy it.
+
+The core loop is: find a manga → save or rate it → build a personal profile → discover another manga through other readers. A profile should provide value even before a large community exists.
+
+## Audience and differentiation
+
+Start with manga readers who want a shareable record of their taste and a simple way to find recommendations. Broader audience targeting is a hypothesis to validate with early users.
+
+Focus on expressive, restrained profiles and manga-specific context: ratings can change during serialization, series can be dropped, and official availability varies by language and region. Avoid competing on catalog size or quantity of social features alone.
+
+## Scope
+
+**MVP:** accounts, custom public profiles, private account settings, manga discovery/detail pages, reading status and favorites, independent ratings, local community averages and distributions, and a small set of curated official destinations where available.
+
+**Next:** short written reviews, shareable curated lists, then spoiler-aware manga discussion. Reviews explain ratings; comments support conversation. Keep those concepts distinct.
+
+**Deferred:** real-time channels, private messages, user-created servers, voice/video, presence, gamification, premium subscriptions, and algorithmic feeds. Channels are a possible later product, not an obligation.
+
+## Visual direction
+
+**Confirmed:** minimal, satisfying UI guided by the supplied profile reference. Plain section labels, compact account header, readable statistics, manga covers, restrained borders and color. Avoid oversized greetings and promotional filler.
+
+**Recommended:** profile customization means avatar, display name, short bio, and pinned favorites initially. Defer arbitrary HTML/CSS, elaborate badges, and large cosmetic systems. Core navigation and controls must work on mobile, with keyboard access and clear focus states.
+
+## Revenue and trust
+
+Affiliate revenue is a hypothesis, not a demonstrated business model. Measure outbound interest before investing in elaborate store integrations. An outbound click is not a purchase or confirmed revenue.
+
+Use a useful “Read / buy officially” section with language, region, and format when known. Distinguish series links from volume-specific listings. Keep non-affiliate official options when useful. Do not let commission influence community scores or silently determine recommendations.
+
+Add a nearby plain disclosure, for example: “We may earn a commission from purchases through these links.” Confirm wording and placement against the actual affiliate programs and applicable requirements before launch. FTC guidance emphasizes clear, conspicuous disclosure of material connections: https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking
+
+No manga chapter hosting, scan uploads, or unofficial reading destinations. Metadata, cover images, descriptions, and user uploads still need an appropriate rights basis; linking to official shops alone does not resolve those dependencies.
+
+## Early success signals
+
+Track activation (new accounts that save or rate a manga), repeat use, profile sharing, rating coverage across the catalog, and official-link clicks. Define exact event names and measurement windows before instrumenting. Set targets after observing a small pilot rather than inventing scale assumptions.

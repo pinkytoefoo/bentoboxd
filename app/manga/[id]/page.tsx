@@ -2,13 +2,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { and, eq } from "drizzle-orm";
-import { getManga } from "@/lib/anilist/manga";
-import {
-  Star,
-  BookOpen,
-  Library,
-  CalendarDays,
-} from "lucide-react";
+import { resolveMangaPage, findLibraryManga } from "@/lib/catalog/library";
+import { Star, BookOpen, Library, CalendarDays } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +13,11 @@ import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
 import { mangaEntry } from "@/drizzle/schemas/manga";
 import { StashButton } from "./_components/stash-button";
+import { RatingControls } from "./_components/rating-controls";
+import { CommunityRating } from "@/components/community-rating";
+import { getCommunityRating, getMyRating } from "@/lib/ratings/queries";
+import { Comments } from "./_components/comments";
+import { getComments } from "@/lib/comments/queries";
 
 type MangaPageProps = {
   params: Promise<{ id: string }>;
@@ -25,13 +25,11 @@ type MangaPageProps = {
 
 export default async function MangaPage({ params }: MangaPageProps) {
   const { id } = await params;
-  const mangaId = Number(id);
-
-  if (!Number.isInteger(mangaId) || mangaId <= 0) {
+  if (!/^(?:mangabaka-)?[1-9]\d*$/.test(id)) {
     notFound();
   }
 
-  const manga = await getManga(mangaId);
+  const manga = await resolveMangaPage(id);
 
   if (!manga) {
     notFound();
@@ -43,21 +41,27 @@ export default async function MangaPage({ params }: MangaPageProps) {
   );
 
   const session = await auth.api.getSession({ headers: await headers() });
+  const mangaId = await findLibraryManga(manga);
+  const [community, myRating, comments] = await Promise.all([
+    getCommunityRating(mangaId),
+    session ? getMyRating(session.user.id, mangaId) : Promise.resolve(null),
+    getComments(mangaId, session?.user.id ?? null),
+  ]);
 
-  const [myEntry] = session
-    ? await db
-        .select({ status: mangaEntry.status })
-        .from(mangaEntry)
-        .where(
-          and(
-            eq(mangaEntry.userId, session.user.id),
-            eq(mangaEntry.mangaId, mangaId)
+  const [myEntry] =
+    session && mangaId !== null
+      ? await db
+          .select({ status: mangaEntry.status })
+          .from(mangaEntry)
+          .where(
+            and(
+              eq(mangaEntry.userId, session.user.id),
+              eq(mangaEntry.mangaId, mangaId)
+            )
           )
-        )
-        .limit(1) : [];
+          .limit(1)
+      : [];
 
-  console.log(session?.user.username);  
-  
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
       {/* banner */}
@@ -77,7 +81,7 @@ export default async function MangaPage({ params }: MangaPageProps) {
         </div>
       )}
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-16 lg:px-8">
         <div className="grid items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
           {/* cover and user actions */}
           <aside className="mx-auto w-full max-w-[280px] space-y-4 lg:sticky lg:top-8 lg:mx-0">
@@ -90,7 +94,7 @@ export default async function MangaPage({ params }: MangaPageProps) {
                 sizes="280px"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
               />
-              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+              <div className="pointer-events-none absolute inset-0 ring-1 ring-white/10 ring-inset" />
             </div>
 
             <div className="space-y-3 rounded-xl border border-border/70 bg-card/90 p-4 shadow-lg backdrop-blur-xl">
@@ -101,19 +105,17 @@ export default async function MangaPage({ params }: MangaPageProps) {
 
               {/* add to stash (client component) */}
               <StashButton
-                mangaId={mangaId}
+                mangaId={manga.id}
                 initialStatus={myEntry?.status ?? null}
                 isSignedIn={!!session}
               />
 
-              {/* placeholder: implement rating separately */}
-              <button
-                type="button"
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background/70 px-4 py-3 text-sm font-medium transition hover:border-primary/50 hover:bg-muted"
-              >
-                <Star className="h-4 w-4 text-amber-400" />
-                rate manga
-              </button>
+              <RatingControls
+                key={manga.id}
+                reference={mangaId === null ? manga.id : String(mangaId)}
+                initialScore={myRating}
+                isSignedIn={!!session}
+              />
 
               <p className="text-center text-xs leading-relaxed text-muted-foreground">
                 keep track of the manga you love.
@@ -156,7 +158,7 @@ export default async function MangaPage({ params }: MangaPageProps) {
                 )}
               </div>
 
-              <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 className="max-w-4xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl">
                 {manga.title}
               </h1>
 
@@ -169,6 +171,9 @@ export default async function MangaPage({ params }: MangaPageProps) {
                     </span>
                     <span className="text-xs text-muted-foreground">/ 10</span>
                   </div>
+                  <span className="text-xs text-muted-foreground">
+                    {manga.scoreSource}
+                  </span>
                 </div>
               )}
 
@@ -186,6 +191,8 @@ export default async function MangaPage({ params }: MangaPageProps) {
               )}
             </header>
 
+            <CommunityRating summary={community} />
+
             {/* synopsis */}
             {manga.description && (
               <section className="space-y-4 border-t border-border/70 pt-6">
@@ -196,22 +203,9 @@ export default async function MangaPage({ params }: MangaPageProps) {
                   </h2>
                 </div>
 
-                <div
-                  className="
-                    manga-synopsis max-w-3xl text-[15px] leading-7
-                    text-muted-foreground
-                    [&_p]:mb-4 [&_p:last-child]:mb-0
-                    [&_strong]:font-semibold [&_strong]:text-foreground
-                    [&_em]:text-foreground/90
-                    [&_a]:text-primary [&_a]:underline
-                    [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6
-                    [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6
-                    [&_li]:my-1
-                  "
-                  dangerouslySetInnerHTML={{
-                    __html: manga.description,
-                  }}
-                />
+                <div className="manga-synopsis max-w-3xl text-[15px] leading-7 text-muted-foreground [&_a]:text-primary [&_a]:underline [&_em]:text-foreground/90 [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
+                  <p className="whitespace-pre-line">{manga.description}</p>
+                </div>
               </section>
             )}
 
@@ -238,10 +232,14 @@ export default async function MangaPage({ params }: MangaPageProps) {
                       <TooltipTrigger
                         render={
                           <span className="inline-flex cursor-help items-center gap-2 rounded-lg border border-border/70 bg-card/50 px-3 py-2 text-sm text-foreground/80 transition hover:border-primary/40 hover:bg-muted">
-                            <span>{tag.name}</span>
-                            <span className="text-xs tabular-nums text-muted-foreground">
-                              {tag.rank}%
-                            </span>
+                            <span>{tag.name.toLowerCase()}</span>
+                            {
+                              tag.rank && (
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                  {tag.rank !== undefined ? `${tag.rank}%` : ""}
+                                </span>
+                              )
+                            }
                           </span>
                         }
                       />
@@ -257,8 +255,21 @@ export default async function MangaPage({ params }: MangaPageProps) {
                 </div>
               </section>
             )}
+            <p className="text-xs text-muted-foreground">
+              Metadata and external scores from{" "}
+              <a
+                href={manga.attribution.url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
+                {manga.attribution.name}
+              </a>
+              .
+            </p>
           </section>
         </div>
+        <Comments reference={mangaId === null ? manga.id : String(mangaId)} mangaId={mangaId} initial={comments} signedIn={!!session} />
       </div>
     </main>
   );

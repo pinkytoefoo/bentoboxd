@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookmarkPlus, BookmarkCheck } from "lucide-react";
 import { setStash, removeFromStash } from "../actions";
 import type { StashStatus } from "@/drizzle/schemas/manga";
-import { toast } from "sonner"
+import { toast } from "sonner";
 
 const LABELS: Record<StashStatus, string> = {
   reading: "reading",
@@ -15,7 +15,7 @@ const LABELS: Record<StashStatus, string> = {
 };
 
 type Props = {
-  mangaId: number;
+  mangaId: string;
   initialStatus: StashStatus | null;
   isSignedIn: boolean;
 };
@@ -23,10 +23,10 @@ type Props = {
 export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [status, setOptimistic] = useOptimistic<StashStatus | null, StashStatus | null>(
-    initialStatus,
-    (_, next) => next
-  );
+  const [status, setOptimistic] = useOptimistic<
+    StashStatus | null,
+    StashStatus | null
+  >(initialStatus, (_, next) => next);
 
   function update(next: StashStatus | null) {
     startTransition(async () => {
@@ -34,17 +34,18 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
 
       try {
         if (next) {
-          await setStash({ mangaId, status: next });
+          const result = await setStash({ mangaId, status: next });
+          if (result.error) throw new Error(result.error);
 
           toast.success(
-            status
-              ? `Status updated to ${next}`
-              : "Added to your stash"
+            status ? `Status updated to ${next}` : "Added to your stash"
           );
         } else {
-          await removeFromStash(mangaId);
+          const result = await removeFromStash(mangaId);
+          if (result.error) throw new Error(result.error);
           toast.success("Removed from your stash");
         }
+        router.refresh();
       } catch (error) {
         console.error("Failed to update stash:", error);
         toast.error("Something went wrong. Please try again.");
@@ -93,7 +94,9 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
         aria-label="Reading status"
       >
         {Object.entries(LABELS).map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
+          <option key={value} value={value}>
+            {label}
+          </option>
         ))}
       </select>
       <button

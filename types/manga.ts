@@ -4,42 +4,43 @@ export const PublicationStatus = {
   Releasing: "releasing",
   Cancelled: "cancelled",
   Upcoming: "upcoming",
-  Unknown: "unknown"
+  Unknown: "unknown",
 } as const;
 
-export type PublicationStatus = typeof PublicationStatus[keyof typeof PublicationStatus];
+export type PublicationStatus =
+  (typeof PublicationStatus)[keyof typeof PublicationStatus];
 
 export type Manga = {
-  id: string
-  title: string
-  cover: string
-  score?: number
-  volumes?: number
-  chapters?: number
-  year?: number
+  id: string;
+  title: string;
+  cover: string;
+  score?: number;
+  volumes?: number;
+  chapters?: number;
+  year?: number;
 
-  genres?: string[]
-  status?: PublicationStatus
-}
+  genres?: string[];
+  status?: PublicationStatus;
+};
 
 export type MangaDetails = Manga & {
-  description?: string
+  description?: string;
 
-  alternativeTitles?: string[]
+  alternativeTitles?: string[];
 
   authors?: {
-    id: number
-    name: string
-  }[]
+    id: number;
+    name: string;
+  }[];
 
   tags?: {
-    id: number
-    name: string
-    description?: string
-    rank?: number
-    isGeneralSpoiler?: boolean
-    isMediaSpoiler?: boolean
-  }[]
+    id: number;
+    name: string;
+    description?: string;
+    rank?: number;
+    isGeneralSpoiler?: boolean;
+    isMediaSpoiler?: boolean;
+  }[];
 
-  banner: string
-}
+  banner: string;
+};

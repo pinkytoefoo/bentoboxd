@@ -6,12 +6,15 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
-import { manga, mangaEntry, stashStatus } from "@/drizzle/schemas/manga";
-import { getManga } from "@/lib/anilist/manga";
-import{ toast } from "sonner";
+import { mangaEntry, stashStatus } from "@/drizzle/schemas/manga";
+import {
+  resolveMangaPage,
+  ensureLibraryManga,
+  findLibraryManga,
+} from "@/lib/catalog/library";
 
 const schema = z.object({
-  mangaId: z.number().int().positive(),
+  mangaId: z.string().regex(/^(?:mangabaka-)?[1-9]\d*$/),
   status: z.enum(stashStatus),
 });
 
@@ -22,24 +25,16 @@ async function requireUser() {
 
 export async function setStash(input: z.infer<typeof schema>) {
   const user = await requireUser();
-  toast.error("sign in to use your stash.")
   if (!user) return { error: "Sign in to use your stash." };
 
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Invalid request." };
-  const { mangaId, status } = parsed.data;
+  const { mangaId: reference, status } = parsed.data;
 
-  const data = await getManga(mangaId);
+  const data = await resolveMangaPage(reference);
   if (!data) return { error: "Manga not found." };
 
-  // cache metadata for profile grids
-  await db
-    .insert(manga)
-    .values({ id: mangaId, title: data.title, cover: data.cover })
-    .onConflictDoUpdate({
-      target: manga.id,
-      set: { title: data.title, cover: data.cover, updatedAt: new Date() },
-    });
+  const mangaId = await ensureLibraryManga(data);
 
   await db
     .insert(mangaEntry)
@@ -50,19 +45,38 @@ export async function setStash(input: z.infer<typeof schema>) {
     });
 
   revalidatePath(`/manga/${mangaId}`);
+  revalidatePath(`/manga/${data.id}`);
+  revalidatePath("/profile");
   revalidatePath(`/u/${user.username}`);
   return { ok: true };
 }
 
-export async function removeFromStash(mangaId: number) {
+export async function removeFromStash(reference: string) {
   const user = await requireUser();
   if (!user) return { error: "Sign in to use your stash." };
 
+  if (!schema.shape.mangaId.safeParse(reference).success)
+    return { error: "Invalid request." };
+  // Internal library links can remove an entry even when the upstream catalog is down.
+  const mangaId = /^[1-9]\d*$/.test(reference)
+    ? Number(reference)
+    : await (async () => {
+        const data = await resolveMangaPage(reference);
+        return data ? findLibraryManga(data) : null;
+      })();
+  if (mangaId === null) return { ok: true };
+  if (!Number.isSafeInteger(mangaId) || mangaId > 2147483647)
+    return { error: "Invalid request." };
+
   await db
     .delete(mangaEntry)
-    .where(and(eq(mangaEntry.userId, user.id), eq(mangaEntry.mangaId, mangaId)));
+    .where(
+      and(eq(mangaEntry.userId, user.id), eq(mangaEntry.mangaId, mangaId))
+    );
 
   revalidatePath(`/manga/${mangaId}`);
+  revalidatePath(`/manga/${reference}`);
+  revalidatePath("/profile");
   revalidatePath(`/u/${user.username}`);
   return { ok: true };
 }

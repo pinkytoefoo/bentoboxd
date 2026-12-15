@@ -1,12 +1,20 @@
-import type { NextConfig } from "next"
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    images: {
+  images: {
     remotePatterns: [
+      { protocol: "https", hostname: "cdn.mangabaka.org", pathname: "/**" },
+      { protocol: "https", hostname: "cdn.mangabaka.dev", pathname: "/**" },
+      { protocol: "https", hostname: "images.mangabaka.dev", pathname: "/**" },
       {
         protocol: "https",
         hostname: "cdn.atsu.moe",
         pathname: "/static/posters/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        pathname: "/avatars/**",
       },
       {
         protocol: "https",
@@ -20,6 +28,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

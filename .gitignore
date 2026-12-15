@@ -10,6 +10,8 @@
 
 # testing
 /coverage
+/.rating-browser-fixture.tmp.json
+/.rating-browser-fixture-secondary.tmp.json
 
 # next.js
 /.next/

@@ -18,7 +18,7 @@ export const auth = betterAuth({
       mapProfileToUser: (profile) => {
         return {
           username: profile.global_name ?? profile.username,
-        }
+        };
       },
     },
   },
@@ -31,8 +31,5 @@ export const auth = betterAuth({
       maxAge: 60 * 10, // 10 minutes
     },
   },
-  plugins: [
-    nextCookies(),
-    username()
-  ],
+  plugins: [nextCookies(), username()],
 });

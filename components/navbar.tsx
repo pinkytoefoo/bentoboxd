@@ -1,12 +1,16 @@
 import { CircleUserRound, LogIn, UserPlus } from "lucide-react";
 import { SiDiscord } from "@icons-pack/react-simple-icons";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import SearchBar from "./search";
 
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
-import ProfileDropdown from './profile-dropdown';
+import ProfileDropdown from "./profile-dropdown";
 import { sensitiveSessionMiddleware } from "better-auth/api";
 
 const NAVICONS = [
@@ -24,19 +28,11 @@ export default async function Navbar() {
 
   return (
     <nav
-      className="
-        sticky top-0 z-40
-        w-full
-        border-b border-border/40
-        backdrop-blur-xl
-      "
+      className="sticky top-0 z-40 w-full border-b border-border/40 backdrop-blur-xl"
       style={{ backgroundColor: "rgba(var(--background), 0.85)" }}
     >
       <div className="relative mx-auto flex h-20 max-w-5xl items-center justify-between gap-8 px-6">
-        <a
-          href="/"
-          className="shrink-0 text-2xl font-bold tracking-tight"
-        >
+        <a href="/" className="shrink-0 text-2xl font-bold tracking-tight">
           bentoboxd
         </a>
 
@@ -50,14 +46,7 @@ export default async function Navbar() {
                   <a
                     href={url}
                     aria-label={tooltip}
-                    className="
-                      flex size-12 items-center justify-center
-                      rounded-2xl bg-muted/50
-                      text-muted-foreground shadow-sm
-                      transition-all duration-200
-                      hover:bg-muted hover:text-foreground
-                      hover:shadow-md active:scale-95
-                    "
+                    className="flex size-12 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground shadow-sm transition-all duration-200 hover:bg-muted hover:text-foreground hover:shadow-md active:scale-95"
                   >
                     <Icon className="size-5" />
                   </a>
@@ -75,12 +64,7 @@ export default async function Navbar() {
             <div className="flex items-center gap-2">
               <a
                 href="/auth/login"
-                className="
-                  inline-flex h-10 items-center justify-center gap-2
-                  rounded-xl border border-border px-3
-                  text-sm font-medium
-                  transition-colors hover:bg-muted
-                "
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm font-medium transition-colors hover:bg-muted"
               >
                 <LogIn className="size-4" />
                 Log in
@@ -88,12 +72,7 @@ export default async function Navbar() {
 
               <a
                 href="/auth"
-                className="
-                  inline-flex h-10 items-center justify-center gap-2
-                  rounded-xl bg-primary px-3
-                  text-sm font-medium text-primary-foreground
-                  transition-opacity hover:opacity-90
-                "
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 <UserPlus className="size-4" />
                 Sign up

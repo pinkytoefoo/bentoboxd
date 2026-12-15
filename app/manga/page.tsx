@@ -1,15 +1,15 @@
-import Image from "next/image"
-import Link from "next/link"
-import { getPopularManga, getTrendingManga } from "@/lib/anilist/manga"
-import { MangaCard } from "@/components/manga-card"
+import Image from "next/image";
+import Link from "next/link";
+import { getPopularManga, getTrendingManga } from "@/lib/catalog";
+import { MangaCard } from "@/components/manga-card";
 
 export default async function HomePage() {
   const [popularManga, trendingManga] = await Promise.all([
     getPopularManga(1, 7),
     getTrendingManga(1, 6),
-  ])
+  ]);
 
-  const heroManga = popularManga[0]
+  const heroManga = popularManga[0];
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -32,7 +32,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/80 to-background/20" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background/70 via-background/20 to-transparent" />
 
-          <div className="mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pb-10 pt-24 sm:px-6 sm:pb-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:px-8 md:pb-16 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+          <div className="mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pt-24 pb-10 sm:px-6 sm:pb-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10 md:px-8 md:pb-16 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
             {/* Featured cover */}
             <div className="relative mx-auto hidden aspect-[2/3] w-full max-w-[220px] overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/40 md:block lg:max-w-[260px]">
               <Image
@@ -47,31 +47,31 @@ export default async function HomePage() {
             {/* Featured details */}
             <div className="max-w-3xl space-y-5">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-primary">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-primary uppercase">
                   <span className="size-1.5 rounded-full bg-primary" />
                   Community Favorite
                 </span>
               </div>
 
               <div className="space-y-3">
-                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+                <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase">
                   Featured Manga
                 </p>
-                <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
+                <h1 className="text-3xl leading-tight font-black tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
                   {heroManga.title}
                 </h1>
               </div>
 
               <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-                Discover your next favorite manga. Track your reading
-                progress, explore reviews, and build your collection
-                alongside fellow fans.
+                Discover your next favorite manga. Track your reading progress,
+                explore reviews, and build your collection alongside fellow
+                fans.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href={`/manga/${heroManga.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-primary/30 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 >
                   Explore Manga
                   <span className="ml-2" aria-hidden="true">
@@ -80,8 +80,8 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/trending"
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border/70 bg-background/40 px-5 py-2.5 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  href="/manga/search?sort=trending"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border/70 bg-background/40 px-5 py-2.5 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
                   Explore Trending
                 </Link>
@@ -97,7 +97,7 @@ export default async function HomePage() {
         <section aria-labelledby="trending-heading" className="space-y-5">
           <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
                 What readers love
               </p>
               <h2
@@ -109,8 +109,8 @@ export default async function HomePage() {
             </div>
 
             <Link
-              href="/trending"
-              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              href="/manga/search?sort=trending"
+              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             >
               View all <span aria-hidden="true">→</span>
             </Link>
@@ -127,7 +127,7 @@ export default async function HomePage() {
         <section aria-labelledby="popular-heading" className="space-y-5">
           <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
                 All-time favorites
               </p>
               <h2
@@ -139,8 +139,8 @@ export default async function HomePage() {
             </div>
 
             <Link
-              href="/trending"
-              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              href="/manga/search?sort=popular"
+              className="shrink-0 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             >
               View all <span aria-hidden="true">→</span>
             </Link>
@@ -152,7 +152,17 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+        <p className="text-xs text-muted-foreground">
+          Catalog and external scores provided by{" "}
+          <a
+            href="https://mangabaka.org"
+            className="underline underline-offset-4"
+          >
+            MangaBaka
+          </a>
+          .
+        </p>
       </div>
     </main>
-  )
+  );
 }

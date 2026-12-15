@@ -78,9 +78,7 @@ export function SignupTab({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">
-            Create your account
-          </CardTitle>
+          <CardTitle className="text-xl">Create your account</CardTitle>
           <CardDescription>
             Enter your username and password to create your account.
           </CardDescription>
@@ -99,9 +97,7 @@ export function SignupTab({
                   {...register("email")}
                 />
                 {errors.email && (
-                  <p className="text-sm text-red-500">
-                    {errors.email.message}
-                  </p>
+                  <p className="text-sm text-red-500">{errors.email.message}</p>
                 )}
               </Field>
               <Field>
@@ -141,9 +137,7 @@ export function SignupTab({
 
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting
-                    ? "Creating account..."
-                    : "Create Account"}
+                  {isSubmitting ? "Creating account..." : "Create Account"}
                 </Button>
 
                 {signupError && (
@@ -162,9 +156,8 @@ export function SignupTab({
       </Card>
 
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our{" "}
-        <a href="#">Terms of Service</a> and{" "}
-        <a href="#">Privacy Policy</a>.
+        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
+        and <a href="#">Privacy Policy</a>.
       </FieldDescription>
     </div>
   );

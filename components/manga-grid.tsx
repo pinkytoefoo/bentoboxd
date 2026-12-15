@@ -1,10 +1,10 @@
-import type { Manga } from "@/types/manga"
-import { MangaCard } from "@/components/manga-card"
+import type { Manga } from "@/types/manga";
+import { MangaCard } from "@/components/manga-card";
 
 type MangaGridProps = {
-  manga: Manga[]
-  className?: string
-}
+  manga: Manga[];
+  className?: string;
+};
 
 export function MangaGrid({ manga, className }: MangaGridProps) {
   return (
@@ -21,11 +21,8 @@ export function MangaGrid({ manga, className }: MangaGridProps) {
         .join(" ")}
     >
       {manga.map((item) => (
-        <MangaCard
-          key={item.id}
-          manga={item}
-        />
+        <MangaCard key={item.id} manga={item} />
       ))}
     </div>
-  )
+  );
 }
