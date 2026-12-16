@@ -8,7 +8,11 @@ import { z } from "zod";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
-import { commentSuspension, mangaComment } from "@/drizzle/schemas/comment";
+import { mangaComment } from "@/drizzle/schemas/comment";
+import {
+  isSuspended as suspended,
+  suspensionMessage,
+} from "@/lib/moderation/suspensions";
 import { ensureLibraryManga, resolveMangaPage } from "@/lib/catalog/library";
 import {
   commentCursor,
@@ -20,9 +24,15 @@ import { getComments, getReplies } from "@/lib/comments/queries";
 
 async function currentUser() {
   return (
-    (await auth.api.getSession({ headers: await headers() }))?.user ?? null
+    (
+      await auth.api.getSession({
+        headers: await headers(),
+        query: { disableCookieCache: true },
+      })
+    )?.user ?? null
   );
 }
+
 async function limit(
   userId: string,
   scope: "post" | "edit" | "delete" | "report"
@@ -38,23 +48,20 @@ async function limit(
     (scope === "post" || scope === "report" ? 10 : 20)
   );
 }
-async function suspended(userId: string) {
-  const [row] = await db
-    .select()
-    .from(commentSuspension)
-    .where(eq(commentSuspension.userId, userId));
-  return !!row;
-}
 async function resolveId(reference: string) {
   if (/^[1-9]\d*$/.test(reference)) {
     const id = Number(reference);
-    if (!Number.isSafeInteger(id) || id > 2147483647) return null;
+    if (!Number.isSafeInteger(id) || id > 2147483647) {
+      return null;
+    }
+
     const [row] = await db
       .select({ id: manga.id })
       .from(manga)
       .where(eq(manga.id, id));
     return row?.id ?? null;
   }
+
   const [stored] = await db
     .select({ id: mangaSource.mangaId })
     .from(mangaSource)
@@ -64,7 +71,11 @@ async function resolveId(reference: string) {
         eq(mangaSource.externalId, reference.replace("mangabaka-", ""))
       )
     );
-  if (stored) return stored.id;
+
+  if (stored) {
+    return stored.id;
+  }
+
   const data = await resolveMangaPage(reference);
   return data ? ensureLibraryManga(data) : null;
 }
@@ -151,6 +162,7 @@ export async function updateComment(input: unknown) {
 export async function deleteComment(id: unknown) {
   const user = await currentUser();
   if (!user) return { error: "Sign in to delete your comment." };
+  if (await suspended(user.id)) return { error: suspensionMessage };
   const parsed = z.string().uuid().safeParse(id);
   if (!parsed.success) return { error: "Invalid comment." };
   try {
@@ -177,6 +189,7 @@ export async function deleteComment(id: unknown) {
 export async function reportComment(input: unknown) {
   const user = await currentUser();
   if (!user) return { error: "Sign in to report a comment." };
+  if (await suspended(user.id)) return { error: suspensionMessage };
   const parsed = reportInput.safeParse(input);
   if (!parsed.success)
     return { error: "Choose a reason and use up to 500 characters." };

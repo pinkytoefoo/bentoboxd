@@ -11,6 +11,8 @@
 
 Do not treat affiliate income or a paid provider plan as prerequisites for the noncommercial MVP. Revisit commercial terms when adding monetization.
 
+The admin moderation dashboard is implemented. See [launch-checklist.md](launch-checklist.md) for the remaining account lifecycle, community controls, production operations, and release verification work. Local non-AI text filtering is researched but awaits owner approval; see [moderation.md](moderation.md).
+
 ## Confirmed decisions
 
 - Long-term catalog direction: combine permitted manga metadata sources into an internal normalized database after MVP. Provider selection remains open; see [catalog research](catalog-research.md).
@@ -32,7 +34,7 @@ Do not treat affiliate income or a paid provider plan as prerequisites for the n
 ## Open choices
 
 - Primary catalog source selected: MangaBaka. Commercial rollout and any additional providers remain future decisions.
-- Confirm rating scale and initial catalog scope/languages.
+- Rating scale is confirmed and implemented: five stars with half-star increments. Initial catalog scope/languages remain a launch choice.
 - Confirm library visibility defaults and interaction with public ratings. Avoid promising rating privacy without excluding private votes from public counts, feeds, and profile queries consistently.
 - Choose initial supported regions and affiliate programs; validate each program's requirements and link behavior.
 - Before public registration: decide audience/age policy, content boundaries, privacy/deletion behavior, and support contact.

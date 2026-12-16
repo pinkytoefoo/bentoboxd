@@ -9,6 +9,7 @@ import { mangaRating } from "@/drizzle/schemas/rating";
 import { ensureLibraryManga, resolveMangaPage } from "@/lib/catalog/library";
 import { ratingInput } from "@/lib/ratings/validation";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
+import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
 
 export async function saveRating(
   input: unknown
@@ -20,6 +21,7 @@ export async function saveRating(
     return { error: "Choose a rating between ½ and 5 stars." };
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Sign in to rate manga." };
+  if (await isSuspended(session.user.id)) return { error: suspensionMessage };
   const { reference, score } = parsed.data;
   let mangaId: number | null = null;
   try {

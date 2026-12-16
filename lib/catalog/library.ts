@@ -7,7 +7,6 @@ import type { CatalogManga } from "./contract";
 function sourceConditions(data: CatalogManga) {
   // Only link the primary source and legacy AniList identity automatically.
   return data.sources
-    .filter((s) => ["mangabaka", "anilist"].includes(s.provider))
     .map((s) =>
       and(
         eq(mangaSource.provider, s.provider),

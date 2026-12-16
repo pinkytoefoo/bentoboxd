@@ -1,6 +1,7 @@
+import { type Provider } from "@/drizzle/schema";
 import type { MangaDetails } from "@/types/manga";
 
-export type CatalogSource = { provider: string; externalId: string };
+export type CatalogSource = { provider: Provider; externalId: string };
 export type CatalogManga = MangaDetails & {
   /** Provider-qualified public reference, never a database primary key. */
   id: string;

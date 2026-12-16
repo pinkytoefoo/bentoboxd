@@ -14,7 +14,7 @@ Implemented: public manga discussions with signed-in posting, one level of repli
 
 Signed-in readers can report another user's active comment for spam, harassment, unmarked spoilers, or other reasons, with up to 500 characters of detail. One report per reader/comment is stored; the UI shows “Reported.” Reports snapshot the text so subsequent edits/deletion do not erase the moderation evidence. Snapshots are private moderation data, never included in public comment queries.
 
-The initial queue is a developer CLI requiring database access, not a public admin endpoint:
+The queue is available at `/admin/moderation` to explicitly configured administrators, with report filters, comment removal, suspension/restoration, user search, and action history. See [moderation.md](moderation.md) for access setup and operations. The developer CLI remains available for recovery:
 
 ```sh
 npm run comments:moderate -- list
@@ -24,7 +24,7 @@ npm run comments:moderate -- suspend <user-id>
 npm run comments:moderate -- unsuspend <user-id>
 ```
 
-`list` shows the oldest 30 open reports. Hiding clears the body and resolves its open reports. Dismissal retains the report history. Suspensions prevent new comments and edits; users can still remove their own comments and submit reports. Reload a manga page after CLI moderation. A browser moderation dashboard, block/mute controls, appeals, retention policy, and explicit community rules remain future work before a wider public launch.
+`list` shows the oldest 30 open reports. Hiding clears the body and resolves its open reports. Dismissal retains the report history. Suspensions now apply across the app: the admin page revokes sessions, new sign-in is blocked, and mutations check suspension. Public browsing remains available. Reload a manga page after CLI moderation. Block/mute controls, appeals, retention policy, and explicit community rules remain future work before a wider public launch.
 
 ## Operations and validation
 

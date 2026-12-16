@@ -5,6 +5,7 @@ import {
   type CatalogManga,
   type MangaProvider,
 } from "../contract";
+import { PROVIDERS, type Provider } from "@/drizzle/schema";
 
 const nullableText = z.string().nullish();
 const nullableCount = z
@@ -15,8 +16,9 @@ const nullableCount = z
       .regex(/^\d+(?:\.\d+)?$/)
       .transform(Number),
   ])
-  .pipe(z.number().finite().nonnegative())
+  .pipe(z.number().nonnegative())
   .nullish();
+
 const tagSchema = z.object({
   id: z.number().int(),
   name: z.string(),
@@ -24,11 +26,15 @@ const tagSchema = z.object({
   is_genre: z.boolean().optional(),
   is_spoiler: z.boolean().nullish(),
 });
+
+const isKnownProvider = (value: string): value is Provider =>
+  (PROVIDERS as readonly string[]).includes(value);
+
 export const seriesSchema = z.object({
   id: z.number().int().positive(),
   state: z.enum(["active", "merged", "deleted"]),
   merged_with: z.number().int().positive().nullish(),
-  canonical_url: z.string().url(),
+  canonical_url: z.url(),
   title: nullableText,
   titles: z
     .array(
@@ -61,6 +67,7 @@ export const seriesSchema = z.object({
     )
     .optional(),
 });
+
 type Series = z.infer<typeof seriesSchema>;
 
 function imageUrl(value: string | null | undefined) {
@@ -128,11 +135,13 @@ export function normalizeSeries(series: Series): CatalogManga {
         name: t.name,
         description: t.description ?? undefined,
       })),
-    sources: [
-      { provider: "mangabaka", externalId: String(series.id) },
-      ...Object.entries(series.source ?? {}).flatMap(([provider, value]) =>
-        value.id == null ? [] : [{ provider, externalId: String(value.id) }]
-      ),
+      sources: [
+        { provider: "mangabaka", externalId: String(series.id) },
+        ...Object.entries(series.source ?? {}).flatMap(([provider, value]) =>
+          value.id != null && isKnownProvider(provider)
+            ? [{ provider, externalId: String(value.id) }]
+            : []
+        ),
     ],
     attribution: { name: "MangaBaka", url: series.canonical_url },
   };

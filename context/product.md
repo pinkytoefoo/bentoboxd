@@ -18,7 +18,7 @@ Focus on expressive, restrained profiles and manga-specific context: ratings can
 
 **MVP:** accounts, custom public profiles, private account settings, manga discovery/detail pages, reading status and favorites, independent ratings, local community averages and distributions, and a small set of curated official destinations where available.
 
-**Next:** short written reviews, shareable curated lists, then spoiler-aware manga discussion. Reviews explain ratings; comments support conversation. Keep those concepts distinct.
+**Current expansion:** manga comments and replies with spoiler controls and admin moderation have been implemented at the owner's request. **Next:** short written reviews and shareable curated lists. Reviews explain ratings; comments support conversation. Keep those concepts distinct.
 
 **Deferred:** real-time channels, private messages, user-created servers, voice/video, presence, gamification, premium subscriptions, and algorithmic feeds. Channels are a possible later product, not an obligation.
 

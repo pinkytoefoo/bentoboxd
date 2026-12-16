@@ -1,5 +1,11 @@
 # bentoboxd
 
+## Admin moderation
+
+Set server-only `ADMIN_USER_IDS` to a comma-separated allowlist of account IDs and restart/redeploy. Authorized users can open `/admin/moderation` from the profile menu to review/dismiss reports, remove comments, suspend/restore users, and inspect recent actions. No account is promoted automatically.
+
+Run `npm run db:migrate:moderation` after the comments migration on each database. Tests: `npm run test:moderation` and `npm run test:moderation:db`. See [admin setup and filtering recommendations](context/moderation.md) and [remaining MVP work](context/launch-checklist.md).
+
 ## Manga comments
 
 Manga pages support signed-in comments, one level of replies, owner editing/deletion, concealed spoilers, and reporting. Discussions are public and paginated. Reports enter a developer moderation queue.

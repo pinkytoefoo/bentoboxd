@@ -1,4 +1,5 @@
-import { CircleUserRound, LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { SiDiscord } from "@icons-pack/react-simple-icons";
 
 import {
@@ -11,7 +12,7 @@ import SearchBar from "./search";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
 import ProfileDropdown from "./profile-dropdown";
-import { sensitiveSessionMiddleware } from "better-auth/api";
+import { isAdminId } from "@/lib/moderation/policy";
 
 const NAVICONS = [
   {
@@ -32,9 +33,9 @@ export default async function Navbar() {
       style={{ backgroundColor: "rgba(var(--background), 0.85)" }}
     >
       <div className="relative mx-auto flex h-20 max-w-5xl items-center justify-between gap-8 px-6">
-        <a href="/" className="shrink-0 text-2xl font-bold tracking-tight">
+        <Link href="/" className="shrink-0 text-2xl font-bold tracking-tight">
           bentoboxd
-        </a>
+        </Link>
 
         <SearchBar placeholder="looking for a manga?" />
 
@@ -59,7 +60,10 @@ export default async function Navbar() {
           ))}
 
           {session ? (
-            <ProfileDropdown username={session.user.displayUsername!} />
+            <ProfileDropdown
+              username={session.user.displayUsername!}
+              admin={isAdminId(session.user.id)}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <a

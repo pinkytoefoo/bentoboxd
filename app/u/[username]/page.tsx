@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/drizzle/db";
-import { manga, mangaEntry, stashStatus } from "@/drizzle/schemas/manga";
+import { manga, mangaEntry, STASH_STATUS } from "@/drizzle/schemas/manga";
 import { user } from "@/drizzle/schema";
 import { getProfileRatings } from "@/lib/ratings/queries";
 import { ProfileRatings } from "@/components/profile-ratings";
@@ -53,7 +53,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       title: manga.title,
       cover: manga.cover,
       status: mangaEntry.status,
-      isFavorite: mangaEntry.isFavorite,
     })
     .from(mangaEntry)
     .innerJoin(manga, eq(manga.id, mangaEntry.mangaId))
@@ -106,7 +105,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         basePath={`/u/${encodeURIComponent(username)}`}
       />
 
-      {stashStatus.map((status) => {
+      {STASH_STATUS.map((status) => {
         const items = entries.filter((e) => e.status === status);
         if (items.length === 0) return null;
         return (
@@ -144,10 +143,11 @@ function Shelf({
               href={`/manga/${m.mangaId}`}
               className="group block space-y-2"
             >
-              <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border/70 bg-muted">
+              <div className="relative aspect-2/3 overflow-hidden rounded-lg border border-border/70 bg-muted">
                 <Image
                   src={m.cover}
                   alt={m.title}
+                  loading="eager"
                   fill
                   sizes="(max-width: 640px) 33vw, 180px"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"

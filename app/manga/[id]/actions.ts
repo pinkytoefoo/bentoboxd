@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth/auth";
 import { db } from "@/drizzle/db";
-import { mangaEntry, stashStatus } from "@/drizzle/schemas/manga";
+import { mangaEntry, STASH_STATUS } from "@/drizzle/schemas/manga";
+import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
 import {
   resolveMangaPage,
   ensureLibraryManga,
@@ -15,7 +16,7 @@ import {
 
 const schema = z.object({
   mangaId: z.string().regex(/^(?:mangabaka-)?[1-9]\d*$/),
-  status: z.enum(stashStatus),
+  status: z.enum(STASH_STATUS),
 });
 
 async function requireUser() {
@@ -26,6 +27,7 @@ async function requireUser() {
 export async function setStash(input: z.infer<typeof schema>) {
   const user = await requireUser();
   if (!user) return { error: "Sign in to use your stash." };
+  if (await isSuspended(user.id)) return { error: suspensionMessage };
 
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: "Invalid request." };
@@ -54,6 +56,7 @@ export async function setStash(input: z.infer<typeof schema>) {
 export async function removeFromStash(reference: string) {
   const user = await requireUser();
   if (!user) return { error: "Sign in to use your stash." };
+  if (await isSuspended(user.id)) return { error: suspensionMessage };
 
   if (!schema.shape.mangaId.safeParse(reference).success)
     return { error: "Invalid request." };

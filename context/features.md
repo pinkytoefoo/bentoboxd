@@ -47,7 +47,7 @@ All behavior below is recommended unless marked confirmed. These are delivery cr
 ## Manga-page discussion — implemented
 
 - **Confirmed direction:** comments under each manga page before channels.
-- **Implemented:** posting, one level of replies, owner editing/deletion, spoiler concealment, reports, write limits, and developer moderation commands. See [comments.md](comments.md). Block/mute and a browser moderation dashboard remain future work.
+- **Implemented:** posting, one level of replies, owner editing/deletion, spoiler concealment, reports, write limits, and admin moderation with report review, removal, suspension/restoration, and audit history. See [comments.md](comments.md) and [moderation.md](moderation.md). Block/mute remains future work.
 - Begin with top-level comments and one level of replies, chronological pagination, editing/deletion, and explicit spoiler concealment. No uploads initially.
 - Spoilers are concealed in previews and notifications too. Consider a chapter marker later; do not imply that a generic flag guarantees chapter-safe browsing.
 - Reporting, spam limits, a small moderation queue, and remove/suspend controls accompany comments. Add block/mute controls before a wider public launch. Blocking is a viewing/interaction control, not a promise to hide public content from anonymous visitors.

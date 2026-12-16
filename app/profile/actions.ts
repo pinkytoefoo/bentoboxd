@@ -8,6 +8,7 @@ import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
 import { profilePin, userProfile } from "@/drizzle/schemas/profile";
 import { profileInput, validAvatar } from "@/lib/profiles/validation";
+import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
 import { searchManga } from "@/lib/catalog";
 import { ensureLibraryManga, resolveMangaPage } from "@/lib/catalog/library";
 
@@ -70,6 +71,7 @@ export async function searchPinManga(query: string) {
 export async function saveProfile(input: unknown) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Sign in to edit your profile." };
+  if (await isSuspended(session.user.id)) return { error: suspensionMessage };
   const parsed = profileInput.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { displayName, bio, avatar, pins } = parsed.data;
@@ -118,15 +120,13 @@ export async function saveProfile(input: unknown) {
         });
       await tx.delete(profilePin).where(eq(profilePin.userId, session.user.id));
       if (ids.length)
-        await tx
-          .insert(profilePin)
-          .values(
-            ids.map((mangaId, slot) => ({
-              userId: session.user.id,
-              mangaId,
-              slot,
-            }))
-          );
+        await tx.insert(profilePin).values(
+          ids.map((mangaId, slot) => ({
+            userId: session.user.id,
+            mangaId,
+            slot,
+          }))
+        );
     });
   } catch {
     return { error: "Your profile couldn’t be saved. Please try again." };

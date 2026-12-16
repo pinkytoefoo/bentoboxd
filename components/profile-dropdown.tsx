@@ -23,7 +23,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function ProfileDropdown({ username }: { username: string }) {
+export default function ProfileDropdown({
+  username,
+  admin = false,
+}: {
+  username: string;
+  admin?: boolean;
+}) {
   const router = useRouter();
 
   async function handleLogout() {
@@ -70,6 +76,11 @@ export default function ProfileDropdown({ username }: { username: string }) {
             settings
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
+          {admin && (
+            <DropdownMenuItem render={<Link href="/admin/moderation" />}>
+              moderation
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

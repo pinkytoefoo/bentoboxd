@@ -17,6 +17,10 @@ Profile customization implementation and operations: [profiles.md](profiles.md).
 
 Manga discussions and moderation: [comments.md](comments.md).
 
+Admin access, moderation operations, and filter research: [moderation.md](moderation.md).
+
+Remaining production work: [launch-checklist.md](launch-checklist.md).
+
 Rating implementation and operations: [ratings.md](ratings.md).
 
 - **Confirmed**: explicitly requested or accepted by the owner.
@@ -26,4 +30,4 @@ Rating implementation and operations: [ratings.md](ratings.md).
 
 No custom Codex skill is necessary at this stage. Product decisions belong here; repository working rules belong in AGENTS.md. Add a skill only when a repeated workflow needs reusable instructions or tools.
 
-Sources were checked on 2026-12-15. Recheck provider terms before launch. No implementation changes accompany this documentation.
+Catalog sources were checked on 2026-12-15; moderation filter research was checked on 2026-12-16. Recheck provider terms before launch. Implementation notes above distinguish shipped behavior from future plans.

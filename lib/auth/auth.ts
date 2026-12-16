@@ -4,9 +4,20 @@ import { db } from "@/drizzle/db";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
 import * as schema from "@/drizzle/schema";
-import { Database } from "lucide-react";
+import { APIError } from "better-auth/api";
+import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
 
 export const auth = betterAuth({
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          if (await isSuspended(session.userId))
+            throw new APIError("FORBIDDEN", { message: suspensionMessage });
+        },
+      },
+    },
+  },
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -27,8 +38,9 @@ export const auth = betterAuth({
   },
   session: {
     cookieCache: {
-      enabled: true,
-      maxAge: 60 * 10, // 10 minutes
+      // Always check the session store so account suspensions/revocation take
+      // effect on auth endpoints as well as our own guarded server actions.
+      enabled: false,
     },
   },
   plugins: [nextCookies(), username()],

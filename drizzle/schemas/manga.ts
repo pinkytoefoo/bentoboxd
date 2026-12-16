@@ -10,13 +10,19 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
-export const stashStatus = [
+export const STASH_STATUS = [
   "reading",
   "completed",
   "planned",
   "dropped",
 ] as const;
-export type StashStatus = (typeof stashStatus)[number];
+export type StashStatus = (typeof STASH_STATUS)[number];
+
+export const PROVIDERS = [
+  "mangabaka",
+  "anilist"
+] as const;
+export type Provider = (typeof PROVIDERS)[number];
 
 export const manga = pgTable("manga", {
   id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
@@ -29,7 +35,7 @@ export const manga = pgTable("manga", {
 export const mangaSource = pgTable(
   "manga_source",
   {
-    provider: text("provider").notNull(),
+    provider: text("provider", { enum: PROVIDERS }).notNull(),
     externalId: text("external_id").notNull(),
     mangaId: integer("manga_id")
       .notNull()
@@ -44,15 +50,9 @@ export const mangaSource = pgTable(
 export const mangaEntry = pgTable(
   "manga_entry",
   {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    mangaId: integer("manga_id")
-      .notNull()
-      .references(() => manga.id),
-    status: text("status", { enum: stashStatus }).notNull().default("planned"),
-    isFavorite: boolean("is_favorite").notNull().default(false), // Legacy favorites; migrated once to profile_pin.
-    rating: integer("rating"), // Deprecated: migration backfills manga_rating; retained for rollback only.
+    userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    mangaId: integer("manga_id").notNull().references(() => manga.id),
+    status: text("status", { enum: STASH_STATUS }).notNull().default("planned"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },

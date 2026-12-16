@@ -25,6 +25,13 @@ try {
     )
       throw new Error("Not a browser-test fixture");
     await client.query("BEGIN");
+    const audit = await client.query(
+      "select to_regclass('moderation_audit') AS name"
+    );
+    if (audit.rows[0].name)
+      await client.query("DELETE FROM moderation_audit WHERE actor_id=$1", [
+        fixture.id,
+      ]);
     const comments = await client.query(
       "select to_regclass('manga_comment') AS name"
     );
@@ -49,6 +56,44 @@ try {
     await client.query("COMMIT");
     await unlink(fixtureFile);
     console.log("Removed temporary browser-test account and its test data.");
+  } else if (process.argv.includes("--moderation")) {
+    const primary = JSON.parse(
+      await readFile(
+        new URL("../.rating-browser-fixture.tmp.json", import.meta.url),
+        "utf8"
+      )
+    );
+    const secondary = JSON.parse(
+      await readFile(
+        new URL(
+          "../.rating-browser-fixture-secondary.tmp.json",
+          import.meta.url
+        ),
+        "utf8"
+      )
+    );
+    if (
+      ![primary, secondary].every(
+        (value) =>
+          value.id.startsWith("rating-browser-test-") &&
+          value.email.endsWith("@example.test")
+      )
+    )
+      throw new Error("Not browser-test fixtures");
+    await client.query("BEGIN");
+    for (let i = 1; i <= 21; i++) {
+      const id = randomUUID();
+      await client.query(
+        "INSERT INTO manga_comment(id,manga_id,author_id,body) SELECT $1,manga_id,$2,$3 FROM manga_source WHERE provider='mangabaka' AND external_id='69746'",
+        [id, secondary.id, `QA moderation comment ${i}`]
+      );
+      await client.query(
+        "INSERT INTO comment_report(comment_id,reporter_id,reason,details,reported_body) VALUES($1,$2,'spam','Disposable moderation test',$3)",
+        [id, primary.id, `QA moderation comment ${i}`]
+      );
+    }
+    await client.query("COMMIT");
+    console.log("Seeded 21 disposable moderation reports.");
   } else if (process.argv.includes("--comments")) {
     const fixture = JSON.parse(await readFile(fixtureFile, "utf8"));
     if (
