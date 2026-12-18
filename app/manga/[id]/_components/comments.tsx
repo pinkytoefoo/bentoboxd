@@ -19,18 +19,20 @@ import {
   updateComment,
 } from "../comment-actions";
 
-function Composer({
+export function Composer({
   reference,
   parentId = null,
   edit,
   onDone,
   onCancel,
+  review = false,
 }: {
   reference: string;
   parentId?: string | null;
   edit?: { id: string; body: string; isSpoiler: boolean };
   onDone?: () => void;
   onCancel?: () => void;
+  review?: boolean;
 }) {
   const router = useRouter();
   const [body, setBody] = useState(edit?.body ?? "");
@@ -39,10 +41,14 @@ function Composer({
   const [error, setError] = useState("");
   const requestId = useRef<string | null>(null);
   const label = edit
-    ? "Edit comment"
+    ? review
+      ? "Edit review"
+      : "Edit comment"
     : parentId
       ? "Write a reply"
-      : "Write a comment";
+      : review
+        ? "Write a review"
+        : "Write a comment";
   return (
     <form
       className="space-y-3"
@@ -60,6 +66,7 @@ function Composer({
                   parentId,
                   body,
                   isSpoiler: spoiler,
+                  kind: review ? "review" : "comment",
                 });
             if (result.error) {
               setError(result.error);
@@ -71,7 +78,7 @@ function Composer({
             onDone?.();
             router.refresh();
           } catch {
-            setError("Your comment couldn’t be saved. Please try again.");
+            setError(`Your ${review ? "review" : "comment"} couldn’t be saved. Please try again.`);
           }
         });
       }}
@@ -85,7 +92,13 @@ function Composer({
           maxLength={3000}
           rows={3}
           required
-          placeholder={parentId ? "Write a reply…" : "Share your thoughts…"}
+          placeholder={
+            review
+              ? "Write a review…"
+              : parentId
+                ? "Write a reply…"
+                : "Share your thoughts…"
+          }
           className="w-full resize-y rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -113,7 +126,9 @@ function Composer({
                 ? "Save changes"
                 : parentId
                   ? "Post reply"
-                  : "Post comment"}
+                  : review
+                    ? "Publish review"
+                    : "Post comment"}
           </button>
           {onCancel && (
             <button
@@ -133,18 +148,20 @@ function Composer({
   );
 }
 
-function CommentItem({
+export function CommentItem({
   item,
   reference,
   signedIn,
   isRoot = false,
   children,
+  review = false,
 }: {
   item: CommentView;
   reference: string;
   signedIn: boolean;
   isRoot?: boolean;
   children?: React.ReactNode;
+  review?: boolean;
 }) {
   const router = useRouter();
   const [revealed, setRevealed] = useState<string | null>(null);
@@ -170,7 +187,10 @@ function CommentItem({
       }
     });
   return (
-    <article id={`comment-${item.id}`} className="scroll-mt-24 space-y-3">
+    <article
+      id={`${review ? "review" : "comment"}-${item.id}`}
+      className="scroll-mt-24 space-y-3"
+    >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <span className="font-medium">
           {item.username ? (
@@ -207,6 +227,7 @@ function CommentItem({
         <Composer
           reference={reference}
           edit={editing}
+          review={review}
           onDone={() => setEditing(null)}
           onCancel={() => setEditing(null)}
         />
@@ -223,7 +244,11 @@ function CommentItem({
             })
           }
         >
-          {pending ? "Loading…" : "Spoiler hidden · Reveal comment"}
+          {pending
+            ? "Loading…"
+            : review
+              ? "Spoiler hidden · Reveal review"
+              : "Spoiler hidden · Reveal comment"}
         </button>
       ) : (
         <div className="space-y-2">
@@ -294,7 +319,7 @@ function CommentItem({
       )}
       {confirmDelete && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-xs">
-          <span>Delete this comment?</span>
+          <span>{review ? "Delete this review?" : "Delete this comment?"}</span>
           <button
             type="button"
             disabled={pending}
@@ -310,7 +335,11 @@ function CommentItem({
               })
             }
           >
-            {pending ? "Deleting…" : "Delete comment"}
+            {pending
+              ? "Deleting…"
+              : review
+                ? "Delete review"
+                : "Delete comment"}
           </button>
           <button type="button" onClick={() => setConfirmDelete(false)}>
             Cancel

@@ -8,7 +8,11 @@ import {
 import { authClient } from "@/lib/auth/auth-client";
 import { toast } from "sonner";
 
-export function SocialAuthButtons() {
+export function SocialAuthButtons({
+  callbackURL = "/",
+}: {
+  callbackURL?: string;
+}) {
   return SUPPORTED_OAUTH_PROVIDERS.map((provider) => {
     const Icon = SUPPORTED_OAUTH_PROVIDER_DETAILS[provider].Icon;
 
@@ -19,7 +23,7 @@ export function SocialAuthButtons() {
         onClick={async () => {
           const res = await authClient.signIn.social({
             provider,
-            callbackURL: "/",
+            callbackURL,
           });
 
           if (res.error) {

@@ -11,13 +11,18 @@ import { ProfileRatings } from "@/components/profile-ratings";
 import { getProfile, getProfilePins } from "@/lib/profiles/queries";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { ProfileEditor } from "./profile-editor";
+import { getReviews } from "@/lib/reviews/queries";
+import { Reviews } from "@/components/reviews";
+import type { ReviewPage } from "@/lib/reviews/queries";
 
 export async function ProfileDashboard({
   name,
   ratingsPage = 1,
+  reviewCursor = null,
 }: {
   name: string;
   ratingsPage?: number;
+  reviewCursor?: ReviewPage["next"];
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/auth/login");
@@ -45,7 +50,12 @@ export async function ProfileDashboard({
   ]);
 
   const displayName = profile?.displayName ?? name;
-  
+  const reviews = await getReviews(
+    { authorId: session.user.id },
+    session.user.id,
+    reviewCursor
+  );
+
   return (
     <main className="mx-auto min-h-screen max-w-5xl space-y-10 px-5 py-10 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-5">
@@ -108,14 +118,21 @@ export async function ProfileDashboard({
         }))}
       />
       <ProfileRatings data={ratings} page={ratingsPage} basePath="/profile" />
+      <Reviews initial={reviews} cursor={reviewCursor} signedIn />
+      <Link
+        href="/account"
+        className="inline-block text-sm text-muted-foreground underline underline-offset-4"
+      >
+        Account settings
+      </Link>
       <section className="space-y-4">
         <div className="flex justify-between">
           <h2 className="text-xl font-semibold">Recent bookmarks</h2>
           <Link
-            href="/manga"
+            href="/library"
             className="text-sm text-muted-foreground hover:underline"
           >
-            Browse manga
+            View library
           </Link>
         </div>
         {entries.length ? (

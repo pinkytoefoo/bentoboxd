@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,8 +24,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { SocialAuthButtons } from "./social-auth-buttons";
+import { loginReturnTo } from "@/lib/auth/paths";
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),
@@ -33,7 +34,11 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
-export function LoginTab({ className, ...props }: React.ComponentProps<"div">) {
+export function LoginTab({
+  className,
+  returnTo,
+  ...props
+}: React.ComponentProps<"div"> & { returnTo?: string }) {
   const [loginError, setLoginError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -58,7 +63,7 @@ export function LoginTab({ className, ...props }: React.ComponentProps<"div">) {
       const { error } = await authClient.signIn.username({
         username: values.username,
         password: values.password,
-        callbackURL: "/manga",
+        callbackURL: loginReturnTo(returnTo),
       });
 
       if (error) {
@@ -101,12 +106,12 @@ export function LoginTab({ className, ...props }: React.ComponentProps<"div">) {
               <Field>
                 <div className="flex items-center justify-between">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
+                  <Link
                     href="/forgot-password"
                     className="text-sm underline-offset-4 hover:underline"
                   >
                     Forgot password?
-                  </a>
+                  </Link>
                 </div>
 
                 <Input
@@ -144,16 +149,22 @@ export function LoginTab({ className, ...props }: React.ComponentProps<"div">) {
 
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
-                  <a href="/signup" className="underline underline-offset-4">
+                  <Link href="/auth" className="underline underline-offset-4">
                     Create an account
-                  </a>
+                  </Link>
                 </FieldDescription>
+                <Link
+                  href="/verify-email"
+                  className="text-center text-sm underline"
+                >
+                  Resend verification email
+                </Link>
               </Field>
             </FieldGroup>
           </form>
         </CardContent>
         <CardFooter>
-          <SocialAuthButtons />
+          <SocialAuthButtons callbackURL={loginReturnTo(returnTo)} />
         </CardFooter>
       </Card>
 

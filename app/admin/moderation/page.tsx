@@ -6,9 +6,11 @@ import {
   getModerationHistory,
   getReportQueue,
   findModerationUsers,
+  getFlagQueue,
 } from "@/lib/moderation/queries";
 import { isAdminId } from "@/lib/moderation/policy";
 import { ModerationControl } from "./moderation-control";
+import { FlagQueue } from "./flag-queue";
 
 export const metadata = {
   title: "Moderation · bentoboxd",
@@ -47,16 +49,25 @@ export default async function ModerationPage({
     date: params.afterDate,
     id: params.afterId,
   });
+  const flagStatus = z
+    .enum(["open", "resolved", "dismissed", "superseded"])
+    .catch("open")
+    .parse(params.flagStatus);
+  const flagCursor = cursorSchema.safeParse({
+    date: params.flagAfterDate,
+    id: params.flagAfterId,
+  });
   const query =
     typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
   const usersAfter =
     typeof params.usersAfter === "string"
       ? params.usersAfter.slice(0, 200)
       : null;
-  const [rows, users, history] = await Promise.all([
+  const [rows, users, history, flags] = await Promise.all([
     getReportQueue(status, parsed.success ? parsed.data : null),
     findModerationUsers(query, usersAfter),
     getModerationHistory(),
+    getFlagQueue(flagStatus, flagCursor.success ? flagCursor.data : null),
   ]);
   const reports = rows.slice(0, 20);
   const last = reports.at(-1);
@@ -116,10 +127,11 @@ export default async function ModerationPage({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <Link
-                    href={`/manga/${report.manga_id}#comments`}
+                    href={`/manga/${report.manga_id}#${report.kind === "review" ? "reviews" : "comments"}`}
                     className="font-medium hover:underline"
                   >
-                    {report.title}
+                    {report.title} ·{" "}
+                    {report.kind === "review" ? "Review" : "Comment"}
                   </Link>
                   <time
                     className="text-xs text-muted-foreground"
@@ -158,7 +170,7 @@ export default async function ModerationPage({
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-xs font-medium text-muted-foreground">
-                    Current comment
+                    Current {report.kind === "review" ? "review" : "comment"}
                   </h3>
                   <p className="text-sm break-words whitespace-pre-wrap">
                     {report.hidden_at
@@ -173,7 +185,11 @@ export default async function ModerationPage({
                     <ModerationControl
                       action="hide"
                       id={report.comment_id}
-                      label="Remove comment"
+                      label={
+                        report.kind === "review"
+                          ? "Remove review"
+                          : "Remove comment"
+                      }
                     />
                   )}
                   {status === "open" && (
@@ -208,6 +224,7 @@ export default async function ModerationPage({
           )}
         </div>
       </section>
+      <FlagQueue rows={flags} status={flagStatus} after={flagCursor.success} />
       <section
         className="space-y-4 border-t pt-8"
         aria-labelledby="users-heading"

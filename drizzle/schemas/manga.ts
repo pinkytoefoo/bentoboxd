@@ -59,6 +59,8 @@ export const mangaEntry = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.mangaId] }),
     index("manga_entry_user_idx").on(t.userId),
+    index("manga_entry_recent_idx").on(t.userId,t.updatedAt.desc(),t.mangaId.desc()),
+    index("manga_entry_status_recent_idx").on(t.userId,t.status,t.updatedAt.desc(),t.mangaId.desc()),
   ]
 );
 

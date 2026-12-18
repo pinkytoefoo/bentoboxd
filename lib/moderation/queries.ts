@@ -1,6 +1,34 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 
+export async function getFlagQueue(
+  status: "open" | "resolved" | "dismissed" | "superseded",
+  after: { date: string; id: string } | null
+) {
+  const result =
+    await db.execute(sql`select f.id,f.comment_id,f.reasons,f.flagged_body,f.status,f.created_at,c.kind,c.manga_id,m.title,c.author_id,c.body,c.deleted_at,c.hidden_at,u.username,
+    exists(select 1 from comment_suspension s where s.user_id=c.author_id) as suspended
+    from comment_flag f join manga_comment c on c.id=f.comment_id join manga m on m.id=c.manga_id left join "user" u on u.id=c.author_id
+    where f.status=${status} ${after ? sql`and (f.created_at,f.id)>(${after.date}::timestamptz,${after.id}::uuid)` : sql``} order by f.created_at,f.id limit 21`);
+  return result.rows as {
+    id: string;
+    comment_id: string;
+    reasons: string[];
+    flagged_body: string;
+    kind: "comment" | "review";
+    status: string;
+    created_at: string;
+    manga_id: number;
+    title: string;
+    author_id: string | null;
+    body: string;
+    deleted_at: string | null;
+    hidden_at: string | null;
+    username: string | null;
+    suspended: boolean;
+  }[];
+}
+
 // These queries are called only after getAdmin() succeeds. Never import into a
 // public page or expose them as server actions without that check.
 export async function getReportQueue(
@@ -9,7 +37,7 @@ export async function getReportQueue(
 ) {
   const result =
     await db.execute(sql`select r.id,r.comment_id,r.reason,r.details,r.reported_body,r.status,r.created_at,
-    c.manga_id,m.title,c.author_id,c.body,c.deleted_at,c.hidden_at,u.username,u.name,
+    c.kind,c.manga_id,m.title,c.author_id,c.body,c.deleted_at,c.hidden_at,u.username,u.name,
     reporter.username as reporter,exists(select 1 from comment_suspension s where s.user_id=c.author_id) as suspended
     from comment_report r join manga_comment c on c.id=r.comment_id join manga m on m.id=c.manga_id
     left join "user" u on u.id=c.author_id left join "user" reporter on reporter.id=r.reporter_id
@@ -21,6 +49,7 @@ export async function getReportQueue(
     reason: string;
     details: string;
     reported_body: string;
+    kind: "comment" | "review";
     status: string;
     created_at: string;
     manga_id: number;

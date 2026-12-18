@@ -52,6 +52,7 @@ test(
       );
       await query(migration);
       await query(migration);
+      await query(await readFile(new URL("../scripts/sql/comment-flags.sql", import.meta.url), "utf8"));
       await query(
         "INSERT INTO manga_comment(id,manga_id,author_id,body) VALUES($1,1,'reader','Original')",
         [comment]

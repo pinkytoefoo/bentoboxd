@@ -49,6 +49,7 @@ export async function setStash(input: z.infer<typeof schema>) {
   revalidatePath(`/manga/${mangaId}`);
   revalidatePath(`/manga/${data.id}`);
   revalidatePath("/profile");
+  revalidatePath("/library");
   revalidatePath(`/u/${user.username}`);
   return { ok: true };
 }
@@ -80,6 +81,7 @@ export async function removeFromStash(reference: string) {
   revalidatePath(`/manga/${mangaId}`);
   revalidatePath(`/manga/${reference}`);
   revalidatePath("/profile");
+  revalidatePath("/library");
   revalidatePath(`/u/${user.username}`);
   return { ok: true };
 }

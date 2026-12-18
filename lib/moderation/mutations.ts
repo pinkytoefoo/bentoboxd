@@ -28,9 +28,16 @@ export async function applyModeration(
       await tx.execute(
         sql`update comment_report set status='resolved' where comment_id=${input.id}::uuid and status='open'`
       );
+      await tx.execute(
+        sql`update comment_flag set status='resolved' where comment_id=${input.id}::uuid and status='open'`
+      );
     } else if (input.action === "dismiss") {
       affected = await tx.execute(
         sql`update comment_report set status='dismissed' where id=${input.id}::uuid and status='open' returning id`
+      );
+    } else if (input.action === "dismiss_flag") {
+      affected = await tx.execute(
+        sql`update comment_flag set status='dismissed' where id=${input.id}::uuid and status='open' returning id`
       );
     } else {
       const target = await tx.execute(

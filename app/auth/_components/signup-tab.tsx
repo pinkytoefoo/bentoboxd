@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,7 +28,10 @@ import { Input } from "@/components/ui/input";
 const signupSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),
   email: z.email("Please enter a valid email").min(1),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128),
 });
 
 type SignupForm = z.infer<typeof signupSchema>;
@@ -35,7 +40,7 @@ export function SignupTab({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
   const [signupError, setSignupError] = useState("");
 
   const form = useForm<SignupForm>({
@@ -62,13 +67,14 @@ export function SignupTab({
         username: values.username,
         name: values.username,
         password: values.password,
-        callbackURL: "/profile",
+        callbackURL: "/verify-email?verified=1",
       });
 
       if (error) {
         setSignupError(error.message!);
         return;
       }
+      router.replace("/verify-email?sent=1");
     } catch {
       setSignupError("Something went wrong. Please try again.");
     }
@@ -121,7 +127,7 @@ export function SignupTab({
                 <Input
                   id="password"
                   placeholder="Password..."
-                  type={showPassword ? "text" : "password"}
+                  type="password"
                   autoComplete="new-password"
                   {...register("password")}
                 />
@@ -147,8 +153,15 @@ export function SignupTab({
                 )}
 
                 <FieldDescription className="text-center">
-                  Already have an account? <a href="/auth/login">Sign in</a>
+                  Already have an account?{" "}
+                  <Link href="/auth/login">Sign in</Link>
                 </FieldDescription>
+                <Link
+                  href="/verify-email"
+                  className="text-center text-sm underline"
+                >
+                  Resend verification email
+                </Link>
               </Field>
             </FieldGroup>
           </form>

@@ -15,6 +15,7 @@ export async function moderate(input: unknown) {
     revalidatePath("/admin/moderation");
     revalidatePath("/manga/[id]", "page");
     revalidatePath("/profile");
+    revalidatePath("/u/[username]", "page");
     return {
       message: result.changed
         ? "Saved."

@@ -17,6 +17,12 @@ test("comments enforce text, IDs, spoiler flags and ignore untrusted ownership",
     authorId: "victim",
   };
   assert.equal(commentInput.parse(input).body, "hello");
+  assert.equal(commentInput.parse(input).kind, "comment");
+  assert.equal(commentInput.parse({ ...input, kind: "review" }).kind, "review");
+  assert.equal(
+    commentInput.safeParse({ ...input, kind: "invalid" }).success,
+    false
+  );
   assert.equal("authorId" in commentInput.parse(input), false);
   for (const changes of [
     { body: " " },
@@ -31,6 +37,10 @@ test("comments enforce text, IDs, spoiler flags and ignore untrusted ownership",
       false
     );
   assert.equal(editCommentInput.parse(input).id, id);
+  assert.equal(
+    "kind" in editCommentInput.parse({ ...input, kind: "review" }),
+    false
+  );
   assert.equal(
     reportInput.safeParse({ id, reason: "spam", details: "" }).success,
     true

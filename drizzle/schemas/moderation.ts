@@ -17,7 +17,7 @@ export const moderationAudit = pgTable(
       onDelete: "set null",
     }),
     action: text("action", {
-      enum: ["hide", "dismiss", "suspend", "unsuspend"],
+      enum: ["hide", "dismiss", "dismiss_flag", "suspend", "unsuspend"],
     }).notNull(),
     targetId: text("target_id").notNull(),
     reason: text("reason").notNull(),
@@ -29,7 +29,7 @@ export const moderationAudit = pgTable(
     index("moderation_audit_created_idx").on(t.createdAt.desc(), t.id.desc()),
     check(
       "moderation_audit_action_check",
-      sql`${t.action} in ('hide','dismiss','suspend','unsuspend')`
+      sql`${t.action} in ('hide','dismiss','dismiss_flag','suspend','unsuspend')`
     ),
     check(
       "moderation_audit_reason_check",

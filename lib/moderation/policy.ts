@@ -14,13 +14,13 @@ export function isAdminId(
 
 export const moderationInput = z
   .object({
-    action: z.enum(["hide", "dismiss", "suspend", "unsuspend"]),
+    action: z.enum(["hide", "dismiss", "dismiss_flag", "suspend", "unsuspend"]),
     id: z.string().trim().min(1).max(200),
     reason: z.string().trim().min(1, "Add a short reason.").max(500),
   })
   .superRefine((value, ctx) => {
     if (
-      (value.action === "hide" || value.action === "dismiss") &&
+      ["hide", "dismiss", "dismiss_flag"].includes(value.action) &&
       !z.string().uuid().safeParse(value.id).success
     )
       ctx.addIssue({

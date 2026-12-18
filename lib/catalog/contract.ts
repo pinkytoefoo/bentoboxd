@@ -1,5 +1,7 @@
 import { type Provider } from "@/drizzle/schema";
 import type { MangaDetails } from "@/types/manga";
+import type { PublicationStatus } from "@/types/manga";
+import type { CatalogGenre } from "./filters";
 
 export type CatalogSource = { provider: Provider; externalId: string };
 export type CatalogManga = MangaDetails & {
@@ -17,6 +19,8 @@ export type CatalogPage = {
 export type CatalogQuery = {
   query?: string;
   sort?: "popular" | "trending";
+  genre?: CatalogGenre;
+  status?: PublicationStatus;
   page?: number;
   perPage?: number;
 };

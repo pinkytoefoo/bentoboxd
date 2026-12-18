@@ -51,4 +51,4 @@ Tested the running localhost app with a disposable database identity, then signe
 
 Browser findings fixed: score-dependent React keys and disabling the entire fieldset caused focus loss and disappearing feedback; autofocus after removal caused a false half-star preview. Star controls now retain component identity, guard pending interactions without disabling focused radios, use larger targets, and clear the removal preview explicitly.
 
-Written reviews, history, private ratings and best-rated rankings are not part of this slice. Ratings are public on profiles; existing provider art and metadata remain subject to the catalog adapter behavior.
+Written reviews are now implemented as a separate feature; see [reviews.md](reviews.md). History, private ratings and best-rated rankings remain deferred. Ratings are public on profiles; existing provider art and metadata remain subject to the catalog adapter behavior.

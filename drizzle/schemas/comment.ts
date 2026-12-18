@@ -9,6 +9,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
@@ -19,6 +20,9 @@ export const mangaComment = pgTable(
   "manga_comment",
   {
     id: uuid("id").primaryKey(),
+    kind: text("kind", { enum: ["comment", "review"] })
+      .notNull()
+      .default("comment"),
     mangaId: integer("manga_id")
       .notNull()
       .references(() => manga.id),
@@ -27,6 +31,7 @@ export const mangaComment = pgTable(
     }),
     parentId: uuid("parent_id").references((): AnyPgColumn => mangaComment.id),
     body: text("body").notNull(),
+    moderationFingerprint: text("moderation_fingerprint"),
     isSpoiler: boolean("is_spoiler").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
       .notNull()
@@ -39,6 +44,25 @@ export const mangaComment = pgTable(
   },
   (t) => [
     check(
+      "manga_comment_kind_valid",
+      sql`${t.kind} in ('comment','review') and (${t.kind} = 'comment' or ${t.parentId} is null)`
+    ),
+    uniqueIndex("manga_review_author_once")
+      .on(t.authorId, t.mangaId)
+      .where(
+        sql`${t.kind} = 'review' and ${t.deletedAt} is null and ${t.hiddenAt} is null`
+      ),
+    index("manga_review_profile_idx")
+      .on(t.authorId, t.createdAt.desc(), t.id.desc())
+      .where(
+        sql`${t.kind} = 'review' and ${t.deletedAt} is null and ${t.hiddenAt} is null`
+      ),
+    index("manga_review_manga_idx")
+      .on(t.mangaId, t.createdAt.desc(), t.id.desc())
+      .where(
+        sql`${t.kind} = 'review' and ${t.deletedAt} is null and ${t.hiddenAt} is null`
+      ),
+    check(
       "manga_comment_body_valid",
       sql`((${t.deletedAt} is not null or ${t.hiddenAt} is not null) and ${t.body} = '') or (${t.deletedAt} is null and ${t.hiddenAt} is null and char_length(trim(${t.body})) between 1 and 3000)`
     ),
@@ -47,6 +71,9 @@ export const mangaComment = pgTable(
       .where(sql`${t.parentId} is null`),
     index("manga_comment_replies_idx").on(t.parentId, t.createdAt, t.id),
     index("manga_comment_author_idx").on(t.authorId),
+    index("manga_comment_duplicate_idx")
+      .on(t.authorId, t.moderationFingerprint, t.updatedAt.desc())
+      .where(sql`${t.deletedAt} is null and ${t.hiddenAt} is null`),
   ]
 );
 export const commentReport = pgTable(

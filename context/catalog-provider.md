@@ -9,6 +9,9 @@ Selected primary source: MangaBaka stable v1 API. One provider is sufficient for
 ## Behavior
 
 - Home popular/trending shelves, paginated title search, details and stash metadata use `lib/catalog`.
+- Browse includes a compact GET form for Popular/Trending, one genre, publication status, and an optional title query. Apply resets pagination to page 1; next/previous links retain all applied choices. Clear filters removes the query, genre, and status while preserving the selected ranking. Choices live in shareable URLs and invalid/repeated filter values fall back to no filter. Genre/status filtering is performed upstream before pagination through the provider-neutral query contract, rather than filtering only the current page. Title searches retain relevance ordering and explain that in the UI.
+- Popular discovery uses `popularity_asc`: MangaBaka exposes an ordinal popularity rank (1 is most popular), not a readership count to sort descending. This applies to the main shelf/hero and paginated Popular results. Trending uses the separate 30-day ranking; title queries use relevance. These are provider rankings across the eligible manga/manhwa/manhua/OEL catalog, not bentoboxd community activity or an all-time sales chart. A regression test covers the sort mapping.
+- Trending uses `trending_30d`, described by MangaBaka as rising fastest over the past 30 days. The UI labels this monthly movement; newer or less-known works can appear above established favorites. Home shelves take a preview of the same 24-item first-page requests used by “View all,” sharing fetch cache entries instead of refreshing separate page-size rankings independently. Search forms preserve the browse sort when a query is submitted or cleared, and whitespace-only queries retain the discovery ranking.
 - Public references are provider-qualified, currently `mangabaka-123`. These are not internal database primary keys.
 - `manga.id` is generated internally. `manga_source(provider, external_id)` maps external identities to it. Existing rows are backfilled as AniList mappings without changing their IDs or stash references.
 - Numeric `/manga/123` library links refer to internal database IDs. Their legacy AniList mapping is resolved through MangaBaka, without calling AniList directly. Newly linked records prefer their MangaBaka mapping.
@@ -26,6 +29,10 @@ Selected primary source: MangaBaka stable v1 API. One provider is sufficient for
 ## Validation and remaining work
 
 Provider tests cover normalization, numeric-string counts, score scaling, fallback artwork, unsafe artwork URLs, spoilers, eligibility filtering, merge resolution, not-found responses, invalid IDs and outages. Live search records were also parsed through the actual adapter schema.
+
+Popular and Trending were checked against live API results and tested in the browser: matching homepage previews and first browse pages, 24-item pagination forward/back with no overlap between the first two pages, search and query clearing preserving the sort, detail links, and loaded homepage covers. Catalog tests, TypeScript, and targeted ESLint checks pass.
+
+Browse filtering was also tested in the browser: Action + Completed in Popular and Trending, forward/back pagination retaining filters with no overlapping titles, ranking changes resetting to page 1, Adventure + Releasing with a title query, empty results without a next-page link, Clear filters, reload persistence, and the compact desktop layout. Provider regression tests cover filter validation and serialization alongside both rankings and title queries.
 
 This completes the provider foundation, not the full product MVP. Persistent ratings, profile customization, moderation and monetization remain separate delivery slices. A later ingestion system can enrich specific fields and add edition/ISBN data without changing the page-facing contract. No bulk catalog import or paid service was added.
 

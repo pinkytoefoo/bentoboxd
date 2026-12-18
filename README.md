@@ -1,10 +1,26 @@
 # bentoboxd
 
+## Library
+
+Signed-in users can manage all saved manga at `/library`, filter by reading status, change status or remove entries, and navigate 24 entries per page. Removing a save preserves ratings and favorites. Run `npm run db:migrate:library` for each database. Tests: `npm run test:library` and `npm run test:library:db`. See [library behavior and validation](context/library.md).
+
+## Account management
+
+Email verification, password reset, and email-confirmed account deletion are implemented. Account settings are at `/account`. Run `npm run db:migrate:accounts` after the existing migrations. Configure SMTP credentials before production; local development uses a private, gitignored `.dev-mail/` outbox. See [SMTP setup and account behavior](context/accounts.md).
+
+Tests: `npm run test:accounts` and `npm run test:accounts:e2e` (development database and disposable accounts only).
+
 ## Admin moderation
 
 Set server-only `ADMIN_USER_IDS` to a comma-separated allowlist of account IDs and restart/redeploy. Authorized users can open `/admin/moderation` from the profile menu to review/dismiss reports, remove comments, suspend/restore users, and inspect recent actions. No account is promoted automatically.
 
 Run `npm run db:migrate:moderation` after the comments migration on each database. Tests: `npm run test:moderation` and `npm run test:moderation:db`. See [admin setup and filtering recommendations](context/moderation.md) and [remaining MVP work](context/launch-checklist.md).
+
+Comment posts and edits run local Obscenity, duplicate-text, and excessive-link checks in flag-only mode. Review them under **Flagged comments** in moderation; they stay public until manually removed. Run `npm run db:migrate:comment-flags` after the moderation migration. Tests: `npm run test:comment-flags` and `npm run test:comment-flags:db`.
+
+## Written reviews
+
+Users can publish one active review per manga, edit/delete it, conceal spoilers, and report other reviews. Reviews appear on manga pages and public/private profiles, alongside the author's current rating when available. They use the existing moderation and local flagging queues. Run `npm run db:migrate:reviews` after the rating/comment/moderation migrations on each database. Tests: `npm run test:reviews:db`. See [review behavior and validation](context/reviews.md).
 
 ## Manga comments
 

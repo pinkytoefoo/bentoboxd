@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { catalogGenre, catalogStatus } from "../lib/catalog/filters";
 import {
   mangabakaProvider,
   normalizeSeries,
@@ -27,6 +28,72 @@ const sample = (overrides = {}) => ({
     { id: 3, name: "Unreviewed spoiler status", is_spoiler: null },
   ],
   ...overrides,
+});
+
+test("browse filters accept known values and reject malformed URL parameters", () => {
+  assert.equal(catalogGenre("sci-fi"), "sci-fi");
+  assert.equal(catalogStatus("hiatus"), "hiatus");
+  for (const value of [
+    "",
+    "invalid",
+    "toString",
+    "__proto__",
+    ["action"],
+    undefined,
+  ]) {
+    assert.equal(catalogGenre(value), undefined);
+    assert.equal(catalogStatus(value), undefined);
+  }
+});
+
+test("genre and publication filters are applied upstream on every ranked page and title search", async () => {
+  const originalFetch = globalThis.fetch;
+  const urls: URL[] = [];
+  try {
+    globalThis.fetch = async (input) => {
+      urls.push(new URL(String(input)));
+      return Response.json({
+        data: [sample()],
+        pagination: { next: "page-2" },
+      });
+    };
+    for (const sort of ["popular", "trending"] as const) {
+      for (const page of [1, 2]) {
+        const result = await mangabakaProvider.search({
+          sort,
+          page,
+          genre: "action",
+          status: "completed",
+        });
+        assert.equal(result.hasNextPage, true);
+        const params = urls.at(-1)!.searchParams;
+        assert.equal(params.get("genre"), "action");
+        assert.equal(params.get("status"), "completed");
+        assert.equal(params.get("page"), String(page));
+        assert.equal(
+          params.get("sort_by"),
+          sort === "popular" ? "popularity_asc" : "trending_30d"
+        );
+        assert.deepEqual(params.getAll("content_rating"), [
+          "safe",
+          "suggestive",
+        ]);
+      }
+    }
+    await mangabakaProvider.search({
+      query: "One Piece",
+      genre: "adventure",
+      status: "releasing",
+    });
+    assert.equal(urls.at(-1)!.searchParams.get("genre"), "adventure");
+    assert.equal(urls.at(-1)!.searchParams.get("status"), "releasing");
+    assert.equal(urls.at(-1)!.searchParams.get("sort_by"), "relevance_desc");
+    await mangabakaProvider.search({ sort: "popular" });
+    assert.equal(urls.at(-1)!.searchParams.has("genre"), false);
+    assert.equal(urls.at(-1)!.searchParams.has("status"), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("normalizes IDs, numeric strings, zero scores, missing art and spoilers", () => {
@@ -116,6 +183,41 @@ test("provider filters catalog results, follows merges, and distinguishes 404 fr
     const before = urls.length;
     assert.equal(await mangabakaProvider.getById("../invalid"), null);
     assert.equal(urls.length, before);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("popular discovery requests best rank first, trending stays separate, and title searches use relevance", async () => {
+  const originalFetch = globalThis.fetch;
+  const urls: URL[] = [];
+  try {
+    globalThis.fetch = async (input) => {
+      urls.push(new URL(String(input)));
+      return Response.json({ data: [sample()], pagination: { next: null } });
+    };
+    await mangabakaProvider.search({ sort: "popular", page: 1, perPage: 7 });
+    await mangabakaProvider.search({ sort: "popular", page: 2, perPage: 24 });
+    await mangabakaProvider.search({ sort: "trending" });
+    await mangabakaProvider.search({
+      query: "  One Piece  ",
+      sort: "trending",
+    });
+    await mangabakaProvider.search({ query: "   ", sort: "trending" });
+    assert.equal(urls[0].searchParams.get("sort_by"), "popularity_asc");
+    assert.equal(urls[1].searchParams.get("sort_by"), "popularity_asc");
+    assert.equal(urls[1].searchParams.get("page"), "2");
+    assert.equal(urls[2].searchParams.get("sort_by"), "trending_30d");
+    assert.equal(urls[3].searchParams.get("sort_by"), "relevance_desc");
+    assert.equal(urls[3].searchParams.get("q"), "One Piece");
+    assert.equal(urls[4].searchParams.get("sort_by"), "trending_30d");
+    assert.equal(urls[4].searchParams.has("q"), false);
+    assert.deepEqual(urls[0].searchParams.getAll("type"), [
+      "manga",
+      "manhwa",
+      "manhua",
+      "oel",
+    ]);
   } finally {
     globalThis.fetch = originalFetch;
   }

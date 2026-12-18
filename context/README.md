@@ -21,7 +21,13 @@ Admin access, moderation operations, and filter research: [moderation.md](modera
 
 Remaining production work: [launch-checklist.md](launch-checklist.md).
 
+Account verification, recovery, deletion, and SMTP setup: [accounts.md](accounts.md).
+
+Complete saved-manga management and pagination: [library.md](library.md).
+
 Rating implementation and operations: [ratings.md](ratings.md).
+
+Written reviews and shared moderation: [reviews.md](reviews.md).
 
 - **Confirmed**: explicitly requested or accepted by the owner.
 - **Recommended**: proposed direction, subject to owner feedback.

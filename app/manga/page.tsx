@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getPopularManga, getTrendingManga } from "@/lib/catalog";
+import { searchManga } from "@/lib/catalog";
 import { MangaCard } from "@/components/manga-card";
 
 export default async function HomePage() {
-  const [popularManga, trendingManga] = await Promise.all([
-    getPopularManga(1, 7),
-    getTrendingManga(1, 6),
+  // Share the browse page's fetch/cache entries so shelves use the same rankings.
+  const [popularPage, trendingPage] = await Promise.all([
+    searchManga({ sort: "popular", page: 1, perPage: 24 }),
+    searchManga({ sort: "trending", page: 1, perPage: 24 }),
   ]);
+  const popularManga = popularPage.items.slice(0, 7);
+  const trendingManga = trendingPage.items.slice(0, 6);
 
   const heroManga = popularManga[0];
 
@@ -49,7 +52,7 @@ export default async function HomePage() {
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold tracking-[0.15em] text-primary uppercase">
                   <span className="size-1.5 rounded-full bg-primary" />
-                  Community Favorite
+                  Popular manga
                 </span>
               </div>
 
@@ -98,7 +101,7 @@ export default async function HomePage() {
           <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
             <div className="space-y-1.5">
               <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-                What readers love
+                Rising this month
               </p>
               <h2
                 id="trending-heading"
@@ -128,7 +131,7 @@ export default async function HomePage() {
           <div className="flex items-end justify-between gap-4 border-b border-border/60 pb-4">
             <div className="space-y-1.5">
               <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-                All-time favorites
+                Catalog popularity
               </p>
               <h2
                 id="popular-heading"
@@ -153,7 +156,7 @@ export default async function HomePage() {
           </div>
         </section>
         <p className="text-xs text-muted-foreground">
-          Catalog and external scores provided by{" "}
+          Catalog popularity and external scores provided by{" "}
           <a
             href="https://mangabaka.org"
             className="underline underline-offset-4"

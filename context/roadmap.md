@@ -4,14 +4,14 @@
 
 1. **Catalog foundation (implemented):** MangaBaka behind a common provider contract; search/browse/details and internal identity mappings. Owner chose a noncommercial MVP before affiliate monetization. See [implementation](catalog-provider.md).
 2. **Ratings (implemented):** five stars with half-star increments; separate ratings, triggers/backfill, authenticated controls, community averages/distributions and paginated profile shelves. Database tests cover concurrency, rollback and deletion; see [ratings.md](ratings.md).
-3. **Profiles and library:** customization and four ordered favorites are implemented and browser-verified; see [profiles.md](profiles.md). Profile rating shelves and summaries use real data. Additional library pagination, visibility and account settings remain future work.
+3. **Profiles and library:** customization and four ordered favorites are implemented and browser-verified; see [profiles.md](profiles.md). Profile rating shelves and summaries use real data. Full saved-manga management, status filtering, and pagination are implemented; see [library.md](library.md). Email verification, recovery, private account controls, and deletion are implemented; see [accounts.md](accounts.md). Additional visibility settings remain future work.
 4. **Private MVP pilot:** complete discovery/detail flow, selected official destinations, disclosures, usable empty/error states, backups, and account controls. Gather feedback on return visits and profile sharing.
-5. **Asynchronous social features:** manga comments are implemented with replies, spoilers, reports, and developer moderation; see [comments.md](comments.md). Short written reviews and curated lists remain recommended candidates; choose order from pilot feedback.
+5. **Asynchronous social features:** manga comments and written reviews are implemented with spoilers, reports, and moderation; see [comments.md](comments.md) and [reviews.md](reviews.md). Curated lists remain a recommended candidate for pilot feedback.
 6. **Channels:** evaluate only after repeated discussion activity and evidence that threads are insufficient. No deadline or automatic commitment.
 
 Do not treat affiliate income or a paid provider plan as prerequisites for the noncommercial MVP. Revisit commercial terms when adding monetization.
 
-The admin moderation dashboard is implemented. See [launch-checklist.md](launch-checklist.md) for the remaining account lifecycle, community controls, production operations, and release verification work. Local non-AI text filtering is researched but awaits owner approval; see [moderation.md](moderation.md).
+The admin moderation dashboard and local flag-only checks for profanity, duplicate text, and excessive links are implemented. See [launch-checklist.md](launch-checklist.md) for remaining account lifecycle, community controls, production operations, and release verification work, and [moderation.md](moderation.md) for flagging behavior.
 
 ## Confirmed decisions
 

@@ -6,6 +6,7 @@ import {
   type MangaProvider,
 } from "../contract";
 import { PROVIDERS, type Provider } from "@/drizzle/schema";
+import { catalogGenre, catalogStatus } from "../filters";
 
 const nullableText = z.string().nullish();
 const nullableCount = z
@@ -201,22 +202,28 @@ export const mangabakaProvider: MangaProvider = {
   name: "mangabaka",
   getById: getSeries,
   async search(input) {
+    const query = input.query?.trim().slice(0, 200);
     const page = Math.max(1, Math.min(120, Math.floor(input.page ?? 1)));
     const perPage = Math.max(1, Math.min(100, Math.floor(input.perPage ?? 24)));
     const params = new URLSearchParams({
       page: String(page),
       limit: String(perPage),
-      sort_by: input.query
+      sort_by: query
         ? "relevance_desc"
         : input.sort === "trending"
-          ? "trending_7d"
-          : "popularity_desc",
+          ? "trending_30d"
+          // Popularity is an ordinal rank: 1 is most popular, not a count.
+          : "popularity_asc",
     });
     for (const type of ["manga", "manhwa", "manhua", "oel"])
       params.append("type", type);
     for (const rating of ["safe", "suggestive"])
       params.append("content_rating", rating);
-    if (input.query?.trim()) params.set("q", input.query.trim().slice(0, 200));
+    if (query) params.set("q", query);
+    const genre = catalogGenre(input.genre);
+    const status = catalogStatus(input.status);
+    if (genre) params.set("genre", genre);
+    if (status) params.set("status", status);
     const parsed = z
       .object({
         data: z.array(seriesSchema),

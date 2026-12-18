@@ -4,6 +4,7 @@ export const commentCursor = z.object({
   id: z.string().uuid(),
 });
 export const commentInput = z.object({
+  kind: z.enum(["comment", "review"]).default("comment"),
   reference: z
     .string()
     .max(64)
@@ -13,8 +14,8 @@ export const commentInput = z.object({
   body: z
     .string()
     .trim()
-    .min(1, "Write a comment first.")
-    .max(3000, "Comments can have up to 3,000 characters."),
+    .min(1, "Write something first.")
+    .max(3000, "Use up to 3,000 characters."),
   isSpoiler: z.boolean(),
 });
 export const editCommentInput = commentInput.pick({

@@ -18,7 +18,7 @@ Five-star UI with half-star increments is confirmed and implemented. See [rating
 - manga_rating_stats: manga_id primary key, rating_sum, rating_count. Use sufficiently wide integer totals. Add ten score bucket counts if the proposed scale is accepted, so distributions do not need full rating scans.
 - Store no mutable rating array on user or manga records. Retire the unused manga_entry.rating field through a migration that preserves any existing values.
 - Use indexed, paginated joins for user rating shelves. Choose an index such as (user_id, updated_at, manga_id) to match the implemented cursor order. Add manga-oriented indexes for actual access patterns; the user-first primary key does not replace them.
-- Written reviews receive independent IDs and a unique user/manga pair under the initial one-review policy. They are deferred, not required to submit ratings.
+- Written reviews have independent UUIDs and one active review per user/manga. They use a typed record in the shared moderated text store, separate from rating rows and ordinary comment threads; see [reviews.md](reviews.md). Reviews are optional and do not store a second score.
 
 ## Aggregation and consistency
 

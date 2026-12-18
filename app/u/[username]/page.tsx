@@ -11,6 +11,11 @@ import { ProfileRatings } from "@/components/profile-ratings";
 import { getProfile, getProfilePins } from "@/lib/profiles/queries";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { PinnedManga } from "@/components/pinned-manga";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth/auth";
+import { getReviews } from "@/lib/reviews/queries";
+import { Reviews } from "@/components/reviews";
+import { reviewCursor, type ReviewParams } from "@/lib/reviews/pagination";
 
 const SECTION_TITLES = {
   reading: "reading",
@@ -21,16 +26,18 @@ const SECTION_TITLES = {
 
 type Props = {
   params: Promise<{ username: string }>;
-  searchParams: Promise<{ ratingsPage?: string }>;
+  searchParams: Promise<ReviewParams>;
 };
 
 export async function generateMetadata({ params }: Props) {
   const { username } = await params;
+
   return { title: `${username}'s manga stash` };
 }
 
 export default async function ProfilePage({ params, searchParams }: Props) {
   const { username } = await params;
+  const session = await auth.api.getSession({ headers: await headers() });
 
   const [profile] = await db
     .select({
@@ -59,15 +66,19 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     .where(eq(mangaEntry.userId, profile.id))
     .orderBy(desc(mangaEntry.updatedAt));
 
-  const { ratingsPage } = await searchParams;
+  const query = await searchParams;
+  const cursor = reviewCursor(query);
+  const ratingsPage =
+    typeof query.ratingsPage === "string" ? query.ratingsPage : undefined;
   const page = Math.min(
     10000,
     Math.max(1, Number.parseInt(ratingsPage ?? "1", 10) || 1)
   );
-  const [ratings, customization, pins] = await Promise.all([
+  const [ratings, customization, pins, reviews] = await Promise.all([
     getProfileRatings(profile.id, page),
     getProfile(profile.id),
     getProfilePins(profile.id),
+    getReviews({ authorId: profile.id }, session?.user.id ?? null, cursor),
   ]);
 
   return (
@@ -104,6 +115,8 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         page={page}
         basePath={`/u/${encodeURIComponent(username)}`}
       />
+
+      <Reviews initial={reviews} cursor={cursor} signedIn={!!session} />
 
       {STASH_STATUS.map((status) => {
         const items = entries.filter((e) => e.status === status);

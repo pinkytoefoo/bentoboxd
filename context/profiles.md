@@ -8,7 +8,7 @@ Avatars accept PNG, JPEG or WebP files up to 5 MB. The browser decodes and cente
 
 Pinned favorites use catalog search, support left/right ordering and explicit unpinning, and are independent of ratings and bookmarks. Duplicate works and more than four pins are rejected on the server. Existing catalog mappings are reused. A new manga is validated through the catalog before an internal record is assigned.
 
-Public profiles display the saved avatar, display name, username, bio, ordered favorite covers, ratings and library shelves. Anonymous visitors can view them. Settings in the profile menu links to the editor.
+Public profiles display the saved avatar, display name, username, bio, ordered favorite covers, ratings and library shelves. Anonymous visitors can view them. Settings in the profile menu now opens `/account`, which links back to the profile editor.
 
 ## Persistence and authorization
 
@@ -26,4 +26,4 @@ Run `npm run db:migrate:profiles` against each deployment database before using 
 - `npm run test:profiles:db`: an isolated temporary schema verifies constraints, ordering, migration reruns, rollback, stash independence and account deletion cascades.
 - Browser verification with a disposable identity: avatar upload/preview, invalid-image rejection, display-name and multiline bio persistence, safe literal markup rendering, four-pin limit, reordering, reload and public display, avatar/bio/pin removal, and anonymous public access. The temporary account and upload fixture were removed afterwards.
 
-This slice does not implement username changes, account security settings, private profiles or arbitrary profile HTML/CSS.
+Username changes, private profiles, and arbitrary profile HTML/CSS remain outside this slice. Account verification, recovery, and deletion are now implemented separately; see [accounts.md](accounts.md).

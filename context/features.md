@@ -6,6 +6,7 @@ All behavior below is recommended unless marked confirmed. These are delivery cr
 
 - **Confirmed:** custom profiles and a minimal presentation.
 - **Implemented:** persistent display name, uploaded/removable avatar, bio, and four ordered pinned manga. See [profiles.md](profiles.md).
+- **Implemented:** email verification, password recovery with session revocation, private account settings, and email-confirmed deletion; see [accounts.md](accounts.md). SMTP credentials and live delivery checks remain deployment setup.
 - Public profile: stable username URL, display name, avatar, bio, pinned favorites, rated manga, and library shelves.
 - Public statistics derive from real data. Hide unsupported statistics instead of showing placeholder counts.
 - Private settings: profile editing, supported account controls, visibility choices, and account deletion. Do not expose email or authentication details publicly.
@@ -14,6 +15,8 @@ All behavior below is recommended unless marked confirmed. These are delivery cr
 - Acceptance: edits persist, ownership is checked on the server, mobile layout works, and empty/error states are usable.
 
 ## Library — MVP
+
+- **Implemented:** full private management view at `/library`, all/status filters with counts, 24-entry pagination, owner-only status changes and removal, and manga/profile synchronization. See [library.md](library.md).
 
 - Reading, completed, planned, dropped; favorites remain independent of score.
 - Saving is optional for rating. Removing a saved entry does not remove its rating.
@@ -38,9 +41,9 @@ All behavior below is recommended unless marked confirmed. These are delivery cr
 - Curate official links for an initial useful catalog slice. Hide missing offers rather than inventing availability. Store provenance and last verification dates.
 - Acceptance: provider rights are resolved; community and external scores are distinguishable; links are official, accurate, and disclosed when monetized.
 
-## Written reviews — after MVP
+## Written reviews — implemented
 
-- Optional written opinion with its own ID, permalink, spoiler flag, and edit/delete controls.
+- Optional written opinion with its own ID, spoiler flag, and edit/delete controls. Shown on manga pages and profiles; see [reviews.md](reviews.md).
 - Begin with one current review per user/manga. Display the author's current rating with a clear label; do not duplicate another independent current score on the review.
 - Publishing reviews requires reporting, owner moderation, posting limits, safe text rendering, and clear community rules.
 

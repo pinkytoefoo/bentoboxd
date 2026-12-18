@@ -71,11 +71,12 @@ export default function ProfileDropdown({
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
 
-          <DropdownMenuItem render={<Link href="/profile#edit-profile" />}>
+          <DropdownMenuItem render={<Link href="/account" />}>
             <Settings className="mr-2 size-4" />
             settings
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/library" />}>library</DropdownMenuItem>
           {admin && (
             <DropdownMenuItem render={<Link href="/admin/moderation" />}>
               moderation

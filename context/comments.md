@@ -2,10 +2,12 @@
 
 Implemented: public manga discussions with signed-in posting, one level of replies, owner-only editing/deletion, whole-comment spoiler flags, and reporting. Comments are independent of ratings and bookmarks. The interface uses plain text and compact inline controls; there are no uploads, reactions, chat, or notifications.
 
+New comments and edits also run local flag-only profanity, duplicate-text, and link-count checks. They remain public pending human review. See [moderation.md](moderation.md) for thresholds, the private flag queue, and the required `db:migrate:comment-flags` migration.
+
 ## Data and reads
 
 - `manga_comment` has its own UUID, internal manga ID, author ID, optional top-level parent, text, spoiler flag, timestamps, and deletion/moderation timestamps. The server derives identity from the session. A database trigger rejects cross-manga replies, nested replies, and replies to removed parents; comment identity cannot be reassigned.
-- Deleted or moderated comments have their body cleared and render as a placeholder, preserving existing replies. Account deletion detaches authorship rather than silently deleting other people's threads. A separate account/content deletion policy remains a launch decision.
+- Deleted or moderated comments have their body cleared and render as a placeholder, preserving existing replies. Account deletion now clears the author's comment bodies and detaches authorship while preserving other people's replies and private moderation evidence; see [accounts.md](accounts.md).
 - Top-level comments load newest first, ten per page. Replies load oldest first, three per thread. Tuple cursors use timestamp plus UUID, including ties. A bounded lateral query loads initial replies for all visible threads without one query per thread.
 - Spoiler bodies are omitted from initial HTML and pagination payloads. Explicit reveal fetches the current active body. Replies inherit their parent's spoiler concealment. Editing an owned spoiler fetches its text after an ownership check. Spoiler flags are browsing aids, not access restrictions.
 - Posting uses a client-generated UUID for retry deduplication. Text is trimmed, limited to 3,000 characters, and rendered as escaped plain text. Failed submissions retain the draft. Write limits persist per account: ten posts and ten reports per minute, twenty edits and twenty deletions per minute, each as a separate limit.

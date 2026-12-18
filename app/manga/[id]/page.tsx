@@ -18,13 +18,21 @@ import { CommunityRating } from "@/components/community-rating";
 import { getCommunityRating, getMyRating } from "@/lib/ratings/queries";
 import { Comments } from "./_components/comments";
 import { getComments } from "@/lib/comments/queries";
+import { getReviews } from "@/lib/reviews/queries";
+import { Reviews } from "@/components/reviews";
+import { reviewCursor, type ReviewParams } from "@/lib/reviews/pagination";
 
 type MangaPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<ReviewParams>;
 };
 
-export default async function MangaPage({ params }: MangaPageProps) {
+export default async function MangaPage({
+  params,
+  searchParams,
+}: MangaPageProps) {
   const { id } = await params;
+  const cursor = reviewCursor(await searchParams);
   if (!/^(?:mangabaka-)?[1-9]\d*$/.test(id)) {
     notFound();
   }
@@ -42,11 +50,18 @@ export default async function MangaPage({ params }: MangaPageProps) {
 
   const session = await auth.api.getSession({ headers: await headers() });
   const mangaId = await findLibraryManga(manga);
-  const [community, myRating, comments] = await Promise.all([
-    getCommunityRating(mangaId),
-    session ? getMyRating(session.user.id, mangaId) : Promise.resolve(null),
-    getComments(mangaId, session?.user.id ?? null),
-  ]);
+  const [community, myRating, comments, reviews, ownReviews] =
+    await Promise.all([
+      getCommunityRating(mangaId),
+      session ? getMyRating(session.user.id, mangaId) : Promise.resolve(null),
+      getComments(mangaId, session?.user.id ?? null),
+      mangaId === null
+        ? { items: [], next: null }
+        : getReviews({ mangaId }, session?.user.id ?? null, cursor),
+      mangaId === null || !session
+        ? { items: [], next: null }
+        : getReviews({ mangaId }, session.user.id, null, true),
+    ]);
 
   const [myEntry] =
     session && mangaId !== null
@@ -233,13 +248,11 @@ export default async function MangaPage({ params }: MangaPageProps) {
                         render={
                           <span className="inline-flex cursor-help items-center gap-2 rounded-lg border border-border/70 bg-card/50 px-3 py-2 text-sm text-foreground/80 transition hover:border-primary/40 hover:bg-muted">
                             <span>{tag.name.toLowerCase()}</span>
-                            {
-                              tag.rank && (
-                                <span className="text-xs text-muted-foreground tabular-nums">
-                                  {tag.rank !== undefined ? `${tag.rank}%` : ""}
-                                </span>
-                              )
-                            }
+                            {tag.rank && (
+                              <span className="text-xs text-muted-foreground tabular-nums">
+                                {tag.rank !== undefined ? `${tag.rank}%` : ""}
+                              </span>
+                            )}
                           </span>
                         }
                       />
@@ -269,7 +282,21 @@ export default async function MangaPage({ params }: MangaPageProps) {
             </p>
           </section>
         </div>
-        <Comments reference={mangaId === null ? manga.id : String(mangaId)} mangaId={mangaId} initial={comments} signedIn={!!session} />
+        <div className="mt-12">
+          <Reviews
+            reference={mangaId === null ? manga.id : String(mangaId)}
+            cursor={cursor}
+            initial={reviews}
+            ownReview={ownReviews.items[0] ?? null}
+            signedIn={!!session}
+          />
+        </div>
+        <Comments
+          reference={mangaId === null ? manga.id : String(mangaId)}
+          mangaId={mangaId}
+          initial={comments}
+          signedIn={!!session}
+        />
       </div>
     </main>
   );

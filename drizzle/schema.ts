@@ -4,3 +4,6 @@ export * from "./schemas/rating";
 export * from "./schemas/profile";
 export * from "./schemas/comment";
 export * from "./schemas/moderation";
+export * from "./schemas/comment-flag";
+export * from "./schemas/account-management";
+export * from "./schemas/library";
