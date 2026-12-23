@@ -1,0 +1,51 @@
+.readingRoom {
+  --reader-paper: #fafafa;
+  --reader-ink: #171717;
+  --reader-secondary: #575757;
+  --reader-inset: #ebebeb;
+  --reader-line: #b8b8b8;
+  --reader-measure: 64ch;
+  --reader-width: 69rem;
+  --reader-cover-ratio: 2 / 3;
+  --reader-gutter: clamp(1rem, 4vw, 3.5rem);
+  --reader-section-gap: clamp(1.5rem, 3vw, 2.5rem);
+  --reader-radius: 0.25rem;
+  --reader-control-height: 2.75rem;
+
+  --background: var(--reader-paper);
+  --foreground: var(--reader-ink);
+  --muted: var(--reader-inset);
+  --muted-foreground: var(--reader-secondary);
+  --border: var(--reader-line);
+  --primary: var(--reader-ink);
+  --primary-foreground: var(--reader-paper);
+  --ring: var(--reader-ink);
+
+  background: var(--reader-paper);
+  color: var(--reader-ink);
+}
+
+:global(.dark) .readingRoom {
+  --reader-paper: #141414;
+  --reader-ink: #f5f5f5;
+  --reader-secondary: #b7b7b7;
+  --reader-inset: #222222;
+  --reader-line: #555555;
+}
+
+.display {
+  font-family: var(--font-reading-room-display), var(--font-reader), sans-serif;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-transform: none;
+}
+
+.sectionTitle,
+.readingRoom :global(.shelf-title) {
+  font-family: var(--font-reading-room-display), var(--font-reader), sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 730;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}

@@ -24,6 +24,8 @@ Focus on expressive, restrained profiles and manga-specific context: ratings can
 
 ## Visual direction
 
+**Confirmed:** The Reading Room is the approved art direction. Use Bricolage Grotesque for display titles, DM Sans for reading and controls, a monochrome palette, and compositions that give unobstructed covers the most visual weight. Begin with the manga detail page as the pilot. Group the reader’s Library and rating actions near the title, keep the community score and sample size visible, and make the rating distribution available on demand.
+
 **Confirmed:** minimal, satisfying UI guided by the supplied profile reference. The site should feel like a reader’s collection. Use a compact featured manga above trending and popular shelves, with unobstructed covers and five-star community averages where available. Label external scores separately. Use a black-and-white interface with color reserved for manga covers and avatars. Use lowercase interface text and a sans serif typeface. Preserve the original casing of titles, names, and reader-written text. Use Library consistently for saved manga. Let spacing group content. Avoid decorative lines, pills, filler labels, tiny secondary text and ornamental arrows.
 
 **Recommended:** profile customization means avatar, display name, short bio, and pinned favorites initially. Defer arbitrary HTML/CSS, elaborate badges, and large cosmetic systems. Core navigation and controls must work on mobile, with keyboard access and clear focus states.

@@ -18,6 +18,9 @@ type Props = {
   signInUrl: string;
 };
 
+const actionClass =
+  "flex min-h-(--reader-control-height) w-full items-center justify-center gap-2 rounded-(--reader-radius) bg-primary px-2 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
+
 export function StashButton({
   mangaId,
   initialStatus,
@@ -60,11 +63,8 @@ export function StashButton({
 
   if (!isSignedIn) {
     return (
-      <Link
-        href={signInUrl}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-      >
-        <BookmarkPlus className="h-4 w-4" />
+      <Link href={signInUrl} className={actionClass}>
+        <BookmarkPlus aria-hidden="true" className="size-4 shrink-0" />
         Sign in to save
       </Link>
     );
@@ -76,9 +76,9 @@ export function StashButton({
         type="button"
         disabled={isPending}
         onClick={() => update("planned")}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+        className={actionClass}
       >
-        <BookmarkPlus className="h-4 w-4" />
+        <BookmarkPlus aria-hidden="true" className="size-4 shrink-0" />
         Add to library
       </button>
     );
@@ -93,7 +93,7 @@ export function StashButton({
         value={status}
         disabled={isPending}
         onChange={(e) => update(e.target.value as StashStatus)}
-        className="w-full rounded-lg border border-border bg-background/70 px-3 py-2 text-sm"
+        className="min-h-(--reader-control-height) w-full rounded-(--reader-radius) border bg-background px-3 py-2 text-sm"
         id="reading-status"
       >
         {STASH_STATUS.map((value) => (
@@ -106,7 +106,7 @@ export function StashButton({
         type="button"
         disabled={isPending}
         onClick={() => update(null)}
-        className="w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
+        className="py-1 text-sm text-muted-foreground underline underline-offset-4"
       >
         Remove from library
       </button>

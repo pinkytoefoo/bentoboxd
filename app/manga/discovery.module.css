@@ -1,0 +1,25 @@
+.page {
+  padding: clamp(1.25rem, 3.5vw, 2.75rem) var(--reader-gutter) 4rem;
+}
+
+.content {
+  display: grid;
+  gap: var(--reader-section-gap);
+  max-inline-size: var(--reader-width);
+  margin-inline: auto;
+}
+
+.shelf :global(.book) {
+  aspect-ratio: var(--reader-cover-ratio);
+  border-radius: 0;
+}
+
+.shelf :global(.book)::after {
+  border: 0;
+}
+
+@media (40rem <= width < 56.25rem) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

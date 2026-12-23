@@ -9,39 +9,37 @@ export function CommunityRating({
   const max = Math.max(1, ...summary.buckets);
   return (
     <section
-      className="max-w-lg space-y-4"
+      className="mt-4 max-w-sm space-y-1"
       aria-labelledby="community-rating-heading"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="community-rating-heading" className="text-xl font-bold">
-            Community rating
-          </h2>
-          {summary.count > 0 && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              {summary.count.toLocaleString()}{" "}
-              {summary.count === 1 ? "rating" : "ratings"} on bentoboxd
-            </p>
-          )}
-        </div>
-        {summary.average === null ? (
-          <p className="text-sm text-muted-foreground">No ratings yet</p>
-        ) : (
-          <div className="flex items-center gap-3">
+      <h2 id="community-rating-heading" className="text-sm font-semibold">
+        Community rating
+      </h2>
+      {summary.average === null ? (
+        <p className="text-sm text-muted-foreground">No ratings yet</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+          <span aria-hidden="true" className="hidden min-[480px]:inline-flex">
             <RatingStars value={summary.average} />
-            <span className="text-3xl font-bold tracking-tight tabular-nums">
-              {summary.average.toFixed(2)}
-              <span className="text-sm font-normal text-muted-foreground">
-                {" "}
-                / 5
-              </span>
-            </span>
-          </div>
-        )}
-      </div>
+          </span>
+          <span className="font-bold tabular-nums">
+            {summary.average.toFixed(2)} / 5
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {summary.count.toLocaleString()}{" "}
+            {summary.count === 1 ? "rating" : "ratings"}
+          </span>
+        </div>
+      )}
       {summary.count > 0 && (
-        <>
-          <div className="flex h-24 items-end gap-1.5" aria-hidden="true">
+        <details>
+          <summary className="w-fit cursor-pointer py-2 text-sm font-medium underline-offset-4 hover:underline">
+            Rating breakdown
+          </summary>
+          <div
+            className="flex h-20 items-end gap-0.5 sm:gap-1.5"
+            aria-hidden="true"
+          >
             {summary.buckets.map((count, i) => (
               <div
                 key={i}
@@ -49,10 +47,10 @@ export function CommunityRating({
                 title={`${(i + 1) / 2} stars: ${count} ratings`}
               >
                 <div
-                  className="min-h-0.5 rounded-t-sm bg-primary/85"
+                  className="min-h-0.5 bg-primary/85"
                   style={{ height: `${(count / max) * 70}%` }}
                 />
-                <span className="text-center text-sm text-muted-foreground">
+                <span className="text-center text-xs text-muted-foreground tabular-nums">
                   {(i + 1) / 2}
                 </span>
               </div>
@@ -75,7 +73,7 @@ export function CommunityRating({
               ))}
             </tbody>
           </table>
-        </>
+        </details>
       )}
     </section>
   );
