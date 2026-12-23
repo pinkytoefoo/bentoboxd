@@ -10,6 +10,7 @@ import { getProfileRatings } from "@/lib/ratings/queries";
 import { ProfileRatings } from "@/components/profile-ratings";
 import { getProfile, getProfilePins } from "@/lib/profiles/queries";
 import { ProfileAvatar } from "@/components/profile-avatar";
+import { PinnedManga } from "@/components/pinned-manga";
 import { ProfileEditor } from "./profile-editor";
 import { getReviews } from "@/lib/reviews/queries";
 import { Reviews } from "@/components/reviews";
@@ -17,10 +18,12 @@ import type { ReviewPage } from "@/lib/reviews/queries";
 
 export async function ProfileDashboard({
   name,
+  editing,
   ratingsPage = 1,
   reviewCursor = null,
 }: {
   name: string;
+  editing: boolean;
   ratingsPage?: number;
   reviewCursor?: ReviewPage["next"];
 }) {
@@ -57,77 +60,90 @@ export async function ProfileDashboard({
   );
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl space-y-10 px-5 py-10 sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <ProfileAvatar image={profile?.avatar ?? null} name={displayName} />
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {displayName}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {profile?.username ? `@${profile.username}` : "Your profile"}
+    <main className="wrap space-y-(--section-gap) pt-6 pb-12">
+      <div className="reader-intro">
+        <div className="space-y-5">
+          <header className="flex flex-wrap items-center justify-between gap-5">
+            <div className="flex min-w-0 items-center gap-4">
+              <ProfileAvatar
+                size={80}
+                image={profile?.avatar ?? null}
+                name={displayName}
+              />
+              <div>
+                <h1 className="page-title normal-case">{displayName}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {profile?.username ? (
+                    <span className="normal-case">@{profile.username}</span>
+                  ) : (
+                    "Your profile"
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-5">
+              <Link
+                href="/account"
+                className="inline-block text-sm text-muted-foreground underline underline-offset-4"
+              >
+                Account settings
+              </Link>
+              {session.user.username && (
+                <Link
+                  href={`/u/${encodeURIComponent(session.user.username)}`}
+                  className="rounded-lg border px-3.5 py-2 text-sm hover:bg-muted"
+                >
+                  Public profile
+                </Link>
+              )}
+            </div>
+          </header>
+          {profile?.bio && (
+            <p className="max-w-2xl leading-6 break-words whitespace-pre-wrap normal-case">
+              {profile.bio}
             </p>
-          </div>
-        </div>
-        {session.user.username && (
-          <Link
-            href={`/u/${encodeURIComponent(session.user.username)}`}
-            className="rounded-lg border px-3.5 py-2 text-sm hover:bg-muted"
+          )}
+          <section
+            aria-label="Profile statistics"
+            className="flex flex-wrap gap-x-10 gap-y-3"
           >
-            Public profile
-          </Link>
-        )}
-      </header>
-      {profile?.bio && (
-        <p className="max-w-2xl text-sm leading-6 break-words whitespace-pre-wrap text-muted-foreground">
-          {profile.bio}
-        </p>
-      )}
-      <section
-        aria-label="Profile statistics"
-        className="grid grid-cols-3 divide-x rounded-xl border py-5 text-center"
-      >
-        {[
-          { label: "Bookmarked", value: libraryStats.count },
-          { label: "Rated", value: ratings.count },
-          {
-            label: "Average rating",
-            value:
-              ratings.average === null
-                ? "—"
-                : `${ratings.average.toFixed(2)} / 5`,
-          },
-        ].map((stat) => (
-          <div key={stat.label}>
-            <p className="text-xl font-semibold tabular-nums">{stat.value}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-          </div>
-        ))}
-      </section>
-      <ProfileEditor
-        initial={{
-          displayName,
-          bio: profile?.bio ?? "",
-          avatar: profile?.avatar ?? null,
-        }}
-        initialPins={pins.map((pin) => ({
-          reference: String(pin.id),
-          title: pin.title,
-          cover: pin.cover,
-        }))}
-      />
+            {[
+              { label: "Saved", value: libraryStats.count },
+              { label: "Rated", value: ratings.count },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <p className="shelf-title tabular-nums">{stat.value}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </section>
+        </div>
+        <PinnedManga items={pins} />
+      </div>
+      <details id="edit-profile" open={editing}>
+        <summary className="w-fit cursor-pointer text-sm font-semibold text-primary hover:underline">
+          Edit profile
+        </summary>
+        <ProfileEditor
+          initial={{
+            displayName,
+            bio: profile?.bio ?? "",
+            avatar: profile?.avatar ?? null,
+          }}
+          initialPins={pins.map((pin) => ({
+            reference: String(pin.id),
+            title: pin.title,
+            cover: pin.cover,
+          }))}
+        />
+      </details>
       <ProfileRatings data={ratings} page={ratingsPage} basePath="/profile" />
       <Reviews initial={reviews} cursor={reviewCursor} signedIn />
-      <Link
-        href="/account"
-        className="inline-block text-sm text-muted-foreground underline underline-offset-4"
-      >
-        Account settings
-      </Link>
       <section className="space-y-4">
         <div className="flex justify-between">
-          <h2 className="text-xl font-semibold">Recent bookmarks</h2>
+          <h2 className="shelf-title">Recently saved</h2>
           <Link
             href="/library"
             className="text-sm text-muted-foreground hover:underline"
@@ -136,26 +152,26 @@ export async function ProfileDashboard({
           </Link>
         </div>
         {entries.length ? (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <ul className="covers">
             {entries.map((entry) => (
               <li key={entry.mangaId}>
                 <Link
                   href={`/manga/${entry.mangaId}`}
                   className="block space-y-2"
                 >
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted">
+                  <div className="book">
                     <Image
                       src={entry.cover}
-                      alt={entry.title}
+                      alt=""
                       fill
                       sizes="(max-width: 640px) 45vw, 160px"
                       className="object-cover"
                     />
                   </div>
-                  <p className="line-clamp-2 text-sm font-medium">
+                  <p className="line-clamp-2 text-sm font-medium normal-case">
                     {entry.title}
                   </p>
-                  <p className="text-xs text-muted-foreground capitalize">
+                  <p className="text-sm text-muted-foreground">
                     {entry.status}
                   </p>
                 </Link>
@@ -163,7 +179,11 @@ export async function ProfileDashboard({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No bookmarks yet.</p>
+          <p className="text-sm text-muted-foreground">
+            <Link href="/manga/search" className="underline underline-offset-4">
+              Find your first manga
+            </Link>
+          </p>
         )}
       </section>
     </main>

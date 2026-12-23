@@ -3,6 +3,7 @@ import { db } from "@/drizzle/db";
 import { user } from "@/drizzle/schemas/auth-schema";
 import { manga } from "@/drizzle/schemas/manga";
 import { profilePin, userProfile } from "@/drizzle/schemas/profile";
+import { discordAvatar } from "./validation";
 
 export async function getProfile(userId: string) {
   const [row] = await db
@@ -23,7 +24,7 @@ export async function getProfile(userId: string) {
     displayName: row.displayName ?? row.name,
     username: row.username,
     bio: row.bio ?? "",
-    avatar: row.avatarOverride ? row.avatar : row.image,
+    avatar: row.avatarOverride ? row.avatar : discordAvatar(row.image),
   };
 }
 

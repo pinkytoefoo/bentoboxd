@@ -13,9 +13,9 @@ export default async function Account() {
   return (
     <main className="mx-auto max-w-xl space-y-8 px-6 py-12">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">Account settings</h1>
+        <h1 className="page-title text-3xl sm:text-4xl">Account settings</h1>
         <Link
-          href="/profile#edit-profile"
+          href="/profile?edit=1#edit-profile"
           className="text-sm text-muted-foreground underline"
         >
           Edit profile

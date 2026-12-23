@@ -8,7 +8,7 @@ Signed-in users can manage all saved manga at `/library`, filter by reading stat
 
 Email verification, password reset, and email-confirmed account deletion are implemented. Account settings are at `/account`. Run `npm run db:migrate:accounts` after the existing migrations. Configure SMTP credentials before production; local development uses a private, gitignored `.dev-mail/` outbox. See [SMTP setup and account behavior](context/accounts.md).
 
-Tests: `npm run test:accounts` and `npm run test:accounts:e2e` (development database and disposable accounts only).
+Tests: `npm run test:accounts` and `npm run test:accounts:e2e` (set `TEST_DATABASE_URL` to a separate, disposable, migrated database).
 
 ## Admin moderation
 

@@ -1,39 +1,30 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { cn } from "@/lib/utils";
+
 import Navbar from "@/components/navbar";
 import { Toaster } from "sonner";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
-
+const reader = DM_Sans({ subsets: ["latin"], variable: "--font-reader" });
+export const metadata = { title: "bentoboxd" };
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        inter.variable
-      )}
-    >
-      <body>
+    <html lang="en" suppressHydrationWarning className={reader.variable}>
+      <body className="antialiased">
+        <a href="#content" className="sr-only focus:not-sr-only">
+          Skip to content
+        </a>
         <ThemeProvider>
           <Navbar />
-          {children}
-          <Toaster position="bottom-right" richColors />
+          <div id="content" tabIndex={-1}>
+            {children}
+          </div>
+          <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

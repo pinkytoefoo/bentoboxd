@@ -6,18 +6,37 @@ import { readdir, readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "pg";
 
+function databaseTarget(connectionString) {
+  const url = new URL(connectionString);
+  const host = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    ? "loopback"
+    : url.hostname;
+  return [host, url.port || "5432", decodeURIComponent(url.pathname)];
+}
+
 test(
   "signup/verification, reset, single-use/expired links and confirmed deletion",
   { timeout: 120000 },
   async () => {
+    const testDatabaseUrl = process.env.TEST_DATABASE_URL;
+    assert.ok(testDatabaseUrl, "TEST_DATABASE_URL must point to a disposable database");
+    if (process.env.DATABASE_URL) {
+      assert.notDeepEqual(
+        databaseTarget(testDatabaseUrl),
+        databaseTarget(process.env.DATABASE_URL),
+        "Account E2E requires a separate database from the application"
+      );
+    }
+    process.env.DATABASE_URL = testDatabaseUrl;
     process.env.NODE_ENV = "test";
     process.env.ACCOUNT_EMAIL_TRANSPORT = "outbox";
     process.env.BETTER_AUTH_URL = "http://localhost:3099";
+    process.env.BETTER_AUTH_SECRET = randomUUID() + randomUUID();
     const { auth } = await import("../lib/auth/auth.ts");
     const { db } = await import("../drizzle/db.ts");
     const { createEmailVerificationToken } = await import("better-auth/api");
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl,
       connectionTimeoutMillis: 15000,
     });
     const suffix = randomUUID().slice(0, 8);
@@ -33,6 +52,7 @@ test(
     const guardSchema = `codex_account_guard_${randomUUID().replaceAll("-", "")}`;
     assert.match(guardSchema, /^codex_account_guard_[a-f0-9]{32}$/);
     let guardCreated = false;
+    let manga;
     const mails = async (to = email, kind) => {
       const found = [];
       for (const file of await readdir(".dev-mail").catch(() => [])) {
@@ -86,16 +106,18 @@ test(
         password,
         username,
         name: username,
+        image: "https://example.test/avatar.png",
       });
       assert.equal(signed.response.status, 200, JSON.stringify(signed.result));
       const user = (
         await pool.query(
-          'select id,email_verified from "user" where email=$1',
+          'select id,email_verified,image from "user" where email=$1',
           [to]
         )
       ).rows[0];
       ids.push(user.id);
       assert.equal(user.email_verified, false);
+      assert.equal(user.image, null);
       return user.id;
     }
     try {
@@ -234,8 +256,11 @@ test(
         1,
         "expired deletion link cannot delete"
       );
-      const manga = (
-        await pool.query("select id from manga order by id limit 1")
+      manga = (
+        await pool.query(
+          "insert into manga(title,cover) values($1,$2) returning id",
+          [`Account E2E fixture ${suffix}`, "/placeholder-manga.svg"]
+        )
       ).rows[0].id;
       await pool.query(
         "insert into user_profile(user_id,display_name,bio) values($1,'QA profile','Disposable profile')",
@@ -273,6 +298,11 @@ test(
       );
       const token = new URL((await latest("delete")).url).searchParams.get(
         "token"
+      );
+      assert.equal(
+        (await call("update-user", { image: "https://example.test/avatar.png" }, login.cookies))
+          .response.status,
+        404
       );
       assert.notEqual(
         (await call("delete-user", { token }, otherLogin.cookies)).response
@@ -342,14 +372,15 @@ test(
           )
       );
       assert.ok(retry);
+      const retryToken = new URL(retry.url).searchParams.get("token");
       assert.equal(
-        (
-          await call(
-            "delete-user",
-            { token: new URL(retry.url).searchParams.get("token") },
-            login.cookies
-          )
-        ).response.status,
+        (await call(`delete-user/callback?token=${retryToken}`, undefined, login.cookies))
+          .response.status,
+        404
+      );
+      assert.equal(
+        (await call("delete-user", { token: retryToken }, login.cookies))
+          .response.status,
         200
       );
       for (const table of [
@@ -421,6 +452,10 @@ test(
           'delete from "user" where id=$1 and email in ($2,$3)',
           [id, email, secondEmail]
         );
+      if (manga !== undefined) {
+        await pool.query("delete from manga_rating_stats where manga_id=$1", [manga]);
+        await pool.query("delete from manga where id=$1", [manga]);
+      }
       for (const to of [email, secondEmail])
         for (const mail of await mails(to))
           await unlink(path.join(".dev-mail", mail.file));

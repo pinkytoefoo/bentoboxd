@@ -10,13 +10,7 @@ import { authClient } from "@/lib/auth/auth-client";
 
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import {
   Field,
   FieldDescription,
@@ -82,96 +76,80 @@ export function SignupTab({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>
-            Enter your username and password to create your account.
-          </CardDescription>
-        </CardHeader>
+      <h1 className="page-title text-3xl sm:text-4xl">Create account</h1>
+      <form method="post" onSubmit={handleSubmit(handleSignup)}>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@email.com"
+              autoComplete="email"
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email.message}</p>
+            )}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="username">Username</FieldLabel>
+            <Input
+              id="username"
+              type="text"
+              spellCheck={false}
+              autoComplete="username"
+              {...register("username")}
+            />
+            {errors.username && (
+              <p className="text-sm text-destructive">{errors.username.message}</p>
+            )}
+          </Field>
 
-        <CardContent>
-          <form onSubmit={handleSubmit(handleSignup)}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@email.com"
-                  autoComplete="email"
-                  {...register("email")}
-                />
-                {errors.email && (
-                  <p className="text-sm text-red-500">{errors.email.message}</p>
-                )}
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="username">Username</FieldLabel>
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="johndoe"
-                  autoComplete="username"
-                  {...register("username")}
-                />
-                {errors.username && (
-                  <p className="text-sm text-red-500">
-                    {errors.username.message}
-                  </p>
-                )}
-              </Field>
+          <Field>
+            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <Input
+              id="password"
 
-              <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Input
-                  id="password"
-                  placeholder="Password..."
-                  type="password"
-                  autoComplete="new-password"
-                  {...register("password")}
-                />
-                {errors.password && (
-                  <p className="text-sm text-red-500">
-                    {errors.password.message}
-                  </p>
-                )}
-                <FieldDescription>
-                  Must be at least 8 characters long.
-                </FieldDescription>
-              </Field>
+              type="password"
+              autoComplete="new-password"
+              {...register("password")}
+            />
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password.message}</p>
+            )}
+            <FieldDescription>
+              Must be at least 8 characters long.
+            </FieldDescription>
+          </Field>
 
-              <Field>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Creating account..." : "Create Account"}
-                </Button>
+          <Field>
+            <Button
+              className="h-11 font-semibold"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating account…" : "Create account"}
+            </Button>
 
-                {signupError && (
-                  <p role="alert" className="text-sm text-red-500">
-                    {signupError}
-                  </p>
-                )}
+            {signupError && (
+              <p role="alert" className="text-sm text-destructive">
+                {signupError}
+              </p>
+            )}
 
-                <FieldDescription className="text-center">
-                  Already have an account?{" "}
-                  <Link href="/auth/login">Sign in</Link>
-                </FieldDescription>
-                <Link
-                  href="/verify-email"
-                  className="text-center text-sm underline"
-                >
-                  Resend verification email
-                </Link>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-
-      <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
-      </FieldDescription>
+            <FieldDescription className="text-center">
+              Already have an account? <Link href="/auth/login">Sign in</Link>
+            </FieldDescription>
+            <Link
+              href="/verify-email"
+              className="text-center text-sm underline"
+            >
+              Resend verification email
+            </Link>
+          </Field>
+        </FieldGroup>
+      </form>
     </div>
   );
 }

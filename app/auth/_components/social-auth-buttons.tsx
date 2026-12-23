@@ -19,6 +19,7 @@ export function SocialAuthButtons({
     return (
       <Button
         variant="outline"
+        className="h-11"
         key={provider}
         onClick={async () => {
           const res = await authClient.signIn.social({
@@ -31,8 +32,8 @@ export function SocialAuthButtons({
           }
         }}
       >
-        <Icon />
-        {SUPPORTED_OAUTH_PROVIDER_DETAILS[provider].name}
+        <Icon aria-hidden="true" />
+        Continue with {SUPPORTED_OAUTH_PROVIDER_DETAILS[provider].name}
       </Button>
     );
   });

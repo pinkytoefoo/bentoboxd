@@ -25,63 +25,76 @@ export default async function Library({
   const { status, page } = libraryParams(await searchParams);
   const data = await getLibrary(session.user.id, status, page);
   if (data.page !== page) redirect(libraryHref(status, data.page));
+  const first = (data.page - 1) * LIBRARY_PAGE_SIZE + 1;
+  const last = Math.min(data.page * LIBRARY_PAGE_SIZE, data.count);
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-5 py-10 sm:px-8">
+    <main className="wrap space-y-6 pt-6 pb-12">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Library</h1>
-        <Link
-          href="/manga"
-          className="text-sm text-muted-foreground underline underline-offset-4"
-        >
+        <h1 className="page-title">Library</h1>
+        <Link href="/manga" className="action">
           Browse manga
         </Link>
       </header>
-      <nav aria-label="Reading status filter" className="flex flex-wrap gap-2">
-        {(Object.keys(statusLabels) as (keyof typeof statusLabels)[]).map(
-          (value) => (
-            <Link
-              key={value}
-              href={libraryHref(value)}
-              aria-current={value === status ? "page" : undefined}
-              className={`rounded-lg border px-3 py-2 text-sm ${value === status ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {statusLabels[value]}{" "}
-              <span className="ml-1 text-xs text-muted-foreground tabular-nums">
-                {data.counts[value]}
-              </span>
-            </Link>
-          )
-        )}
-      </nav>
-      <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-        <p>
-          {data.count
-            ? `${(data.page - 1) * LIBRARY_PAGE_SIZE + 1}–${Math.min(data.page * LIBRARY_PAGE_SIZE, data.count)} of ${data.count} saved manga`
-            : `${data.counts.all ? "No manga with this status." : "No saved manga yet."}`}
+      {data.counts.all > 0 && (
+        <nav
+          aria-label="Reading status filter"
+          className="flex flex-wrap gap-x-4 gap-y-1"
+        >
+          {(Object.keys(statusLabels) as (keyof typeof statusLabels)[]).map(
+            (value) => (
+              <Link
+                key={value}
+                href={libraryHref(value)}
+                aria-current={value === status ? "page" : undefined}
+                className={`py-2 text-sm ${value === status ? "font-bold text-primary underline underline-offset-8" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {statusLabels[value]}{" "}
+                <span className="ml-1 font-normal tabular-nums">
+                  {data.counts[value]}
+                </span>
+              </Link>
+            )
+          )}
+        </nav>
+      )}
+      {data.count ? (
+        <p className="text-sm text-muted-foreground">
+          {data.pages > 1
+            ? `${first}–${last} of ${data.count} saved manga`
+            : `${data.count} saved manga`}
         </p>
-        <p>Recently updated</p>
-      </div>
+      ) : (
+        <div className="space-y-3 py-14 text-center">
+          <h2 className="shelf-title">
+            {data.counts.all
+              ? "No manga with this status"
+              : "Your library is empty"}
+          </h2>
+          {data.counts.all ? (
+            <Link
+              className="inline-block underline underline-offset-4"
+              href="/library"
+            >
+              Show all saved manga
+            </Link>
+          ) : (
+            <p className="text-muted-foreground">
+              Open a manga and select save to add it here.
+            </p>
+          )}
+        </div>
+      )}
       {data.items.length ? (
-        <div aria-label="Saved manga" className="divide-y border-y">
+        <div
+          aria-label="Saved manga"
+          className="grid gap-x-10 gap-y-2 xl:grid-cols-2"
+        >
           {data.items.map((entry) => (
             <LibraryEntry key={entry.id} entry={entry} />
           ))}
         </div>
-      ) : (
-        <div className="rounded-lg border p-8 text-sm text-muted-foreground">
-          {data.counts.all ? (
-            "Choose another status to see your saved manga."
-          ) : (
-            <>
-              Save manga from a manga page to start your library.{" "}
-              <Link href="/manga" className="text-foreground underline">
-                Browse manga
-              </Link>
-            </>
-          )}
-        </div>
-      )}
-      {data.count > 0 && (
+      ) : null}
+      {data.pages > 1 && (
         <nav
           aria-label="Library pagination"
           className="flex flex-wrap items-center justify-between gap-4 text-sm"
@@ -97,11 +110,6 @@ export default async function Library({
               >
                 Previous
               </Link>
-            )}
-            {data.page > 1 && data.page < data.pages && (
-              <span aria-hidden="true" className="text-muted-foreground">
-                ·
-              </span>
             )}
             {data.page < data.pages && (
               <Link

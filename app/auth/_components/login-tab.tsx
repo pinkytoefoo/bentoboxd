@@ -9,14 +9,7 @@ import { authClient } from "@/lib/auth/auth-client";
 
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import {
   Field,
   FieldDescription,
@@ -76,102 +69,86 @@ export function LoginTab({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>
-            Enter your username and password to sign in.
-          </CardDescription>
-        </CardHeader>
+      <h1 className="page-title text-3xl sm:text-4xl">Sign in</h1>
+      <form method="post" onSubmit={handleSubmit(handleLogin)}>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="username">Username</FieldLabel>
+            <Input
+              id="username"
+              type="text"
+              spellCheck={false}
+              autoComplete="username"
+              {...register("username")}
+            />
+            {errors.username && (
+              <p className="text-sm text-destructive">{errors.username.message}</p>
+            )}
+          </Field>
 
-        <CardContent>
-          <form onSubmit={handleSubmit(handleLogin)}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="username">Username</FieldLabel>
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="johndoe"
-                  autoComplete="username"
-                  {...register("username")}
-                />
-                {errors.username && (
-                  <p className="text-sm text-red-500">
-                    {errors.username.message}
-                  </p>
-                )}
-              </Field>
+          <Field>
+            <div className="flex items-center justify-between">
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <Link
+                href="/forgot-password"
+                className="text-sm underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
-              <Field>
-                <div className="flex items-center justify-between">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Link
-                    href="/forgot-password"
-                    className="text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              {...register("password")}
+            />
 
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  {...register("password")}
-                />
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password.message}</p>
+            )}
 
-                {errors.password && (
-                  <p className="text-sm text-red-500">
-                    {errors.password.message}
-                  </p>
-                )}
+            <button
+              type="button"
+              className="mr-auto py-1 text-sm text-muted-foreground hover:underline"
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? "Hide password" : "Show password"}
+            </button>
+          </Field>
 
-                <button
-                  type="button"
-                  className="self-start text-sm underline-offset-4 hover:underline"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
-                  {showPassword ? "Hide password" : "Show password"}
-                </button>
-              </Field>
+          <Field>
+            <Button
+              className="h-11 font-semibold"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Signing in…" : "Sign in"}
+            </Button>
 
-              <Field>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Signing in..." : "Sign In"}
-                </Button>
+            {loginError && (
+              <p role="alert" className="text-sm text-destructive">
+                {loginError}
+              </p>
+            )}
 
-                {loginError && (
-                  <p role="alert" className="text-sm text-red-500">
-                    {loginError}
-                  </p>
-                )}
+            <FieldDescription className="text-center">
+              Don&apos;t have an account?{" "}
+              <Link href="/auth" className="underline underline-offset-4">
+                Create an account
+              </Link>
+            </FieldDescription>
+            <Link
+              href="/verify-email"
+              className="text-center text-sm underline"
+            >
+              Resend verification email
+            </Link>
+          </Field>
+        </FieldGroup>
+      </form>
 
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account?{" "}
-                  <Link href="/auth" className="underline underline-offset-4">
-                    Create an account
-                  </Link>
-                </FieldDescription>
-                <Link
-                  href="/verify-email"
-                  className="text-center text-sm underline"
-                >
-                  Resend verification email
-                </Link>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-        <CardFooter>
-          <SocialAuthButtons callbackURL={loginReturnTo(returnTo)} />
-        </CardFooter>
-      </Card>
-
-      <FieldDescription className="px-6 text-center">
-        By signing in, you agree to our <a href="/terms">Terms of Service</a>{" "}
-        and <a href="/privacy">Privacy Policy</a>.
-      </FieldDescription>
+      <SocialAuthButtons callbackURL={loginReturnTo(returnTo)} />
     </div>
   );
 }

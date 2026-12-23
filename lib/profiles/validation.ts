@@ -22,6 +22,28 @@ export const profileInput = z.object({
     ),
 });
 
+export function discordAvatar(value: string | null | undefined) {
+  if (!value || value.length > 512) return null;
+  try {
+    const url = new URL(value);
+    if (
+      url.origin === "https://cdn.discordapp.com" &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      /^\/(?:avatars\/\d{17,20}\/(?:a_)?[a-f0-9]{32}\.(?:png|gif)|embed\/avatars\/[0-5]\.png)$/.test(
+        url.pathname
+      )
+    ) {
+      return url.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function validAvatar(value: string) {
   const match =
     /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);

@@ -32,23 +32,23 @@ export function LibraryEntry({
     });
   }
   return (
-    <article id={`library-${entry.id}`} className="flex gap-4 py-5">
-      <Link
-        href={`/manga/${entry.id}`}
-        className="relative h-24 w-16 shrink-0 overflow-hidden rounded-md bg-muted"
-      >
+    <article
+      id={`library-${entry.id}`}
+      className="flex items-center gap-5 py-3"
+    >
+      <Link href={`/manga/${entry.id}`} className="book w-18 shrink-0 sm:w-22">
         <Image
           src={entry.cover || "/placeholder-manga.svg"}
           alt={`${entry.title} cover`}
           fill
-          sizes="64px"
+          sizes="88px"
           className="object-cover"
         />
       </Link>
-      <div className="min-w-0 flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:space-y-0 sm:gap-x-6">
         <Link
           href={`/manga/${entry.id}`}
-          className="line-clamp-2 text-sm font-medium hover:underline"
+          className="line-clamp-2 text-base font-bold tracking-tight normal-case hover:underline sm:text-lg"
         >
           {entry.title}
         </Link>
@@ -58,28 +58,28 @@ export function LibraryEntry({
             value={entry.status}
             disabled={pending}
             onChange={(event) => update(event.target.value as StashStatus)}
-            className="max-w-full rounded-md border bg-background px-2 py-1.5 text-xs disabled:opacity-50"
+            className="max-w-full rounded-md border bg-background px-2 py-1.5 text-sm disabled:opacity-50"
           >
             {STASH_STATUS.map((status) => (
               <option key={status} value={status}>
-                {statusLabels[status]}
+                {statusLabels[status].toLowerCase()}
               </option>
             ))}
           </select>
           <button
             type="button"
             disabled={pending}
-            className="text-xs text-muted-foreground hover:underline disabled:opacity-50"
+            className="text-sm text-muted-foreground hover:underline disabled:opacity-50"
             onClick={() => setRemoving(true)}
           >
             Remove
           </button>
           {pending && (
-            <span className="text-xs text-muted-foreground">Saving…</span>
+            <span className="text-sm text-muted-foreground">Saving…</span>
           )}
         </div>
         {removing && (
-          <div className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-xs">
+          <div className="col-span-full mt-3 flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
             <span>
               Remove from your library? Your rating and favorites will stay.
             </span>
@@ -100,7 +100,7 @@ export function LibraryEntry({
             </button>
           </div>
         )}
-        <p role="status" className="text-xs text-destructive">
+        <p role="status" className="text-sm text-destructive">
           {error}
         </p>
       </div>

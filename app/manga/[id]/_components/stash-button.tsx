@@ -2,25 +2,28 @@
 
 import { useOptimistic, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BookmarkPlus, BookmarkCheck } from "lucide-react";
+import Link from "next/link";
+import { BookmarkPlus } from "lucide-react";
 import { setStash, removeFromStash } from "../actions";
 import type { StashStatus } from "@/drizzle/schemas/manga";
 import { toast } from "sonner";
 
-const LABELS: Record<StashStatus, string> = {
-  reading: "reading",
-  completed: "completed",
-  planned: "planned",
-  dropped: "dropped",
-};
+import { statusLabels } from "@/lib/library/validation";
+import { STASH_STATUS } from "@/drizzle/schemas/manga";
 
 type Props = {
   mangaId: string;
   initialStatus: StashStatus | null;
   isSignedIn: boolean;
+  signInUrl: string;
 };
 
-export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
+export function StashButton({
+  mangaId,
+  initialStatus,
+  isSignedIn,
+  signInUrl,
+}: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [status, setOptimistic] = useOptimistic<
@@ -38,12 +41,14 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
           if (result.error) throw new Error(result.error);
 
           toast.success(
-            status ? `Status updated to ${next}` : "Added to your stash"
+            status
+              ? `Status updated to ${statusLabels[next].toLowerCase()}`
+              : "Added to your library"
           );
         } else {
           const result = await removeFromStash(mangaId);
           if (result.error) throw new Error(result.error);
-          toast.success("Removed from your stash");
+          toast.success("Removed from your library");
         }
         router.refresh();
       } catch (error) {
@@ -55,14 +60,13 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
 
   if (!isSignedIn) {
     return (
-      <button
-        type="button"
-        onClick={() => router.push("/auth/login")}
+      <Link
+        href={signInUrl}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
       >
         <BookmarkPlus className="h-4 w-4" />
-        Sign in to stash
-      </button>
+        Sign in to save
+      </Link>
     );
   }
 
@@ -75,27 +79,26 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
       >
         <BookmarkPlus className="h-4 w-4" />
-        Add to Stash
+        Add to library
       </button>
     );
   }
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
-        <BookmarkCheck className="h-4 w-4" />
-        In your stash
-      </div>
+      <label htmlFor="reading-status" className="text-sm font-medium">
+        Reading status
+      </label>
       <select
         value={status}
         disabled={isPending}
         onChange={(e) => update(e.target.value as StashStatus)}
         className="w-full rounded-lg border border-border bg-background/70 px-3 py-2 text-sm"
-        aria-label="Reading status"
+        id="reading-status"
       >
-        {Object.entries(LABELS).map(([value, label]) => (
+        {STASH_STATUS.map((value) => (
           <option key={value} value={value}>
-            {label}
+            {statusLabels[value].toLowerCase()}
           </option>
         ))}
       </select>
@@ -103,9 +106,9 @@ export function StashButton({ mangaId, initialStatus, isSignedIn }: Props) {
         type="button"
         disabled={isPending}
         onClick={() => update(null)}
-        className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline"
+        className="w-full text-sm text-muted-foreground underline-offset-4 hover:underline"
       >
-        Remove from stash
+        Remove from library
       </button>
     </div>
   );

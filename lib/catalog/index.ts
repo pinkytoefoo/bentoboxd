@@ -1,10 +1,21 @@
-import { mangabakaProvider } from "./providers/mangabaka";
+import { unstable_cache } from "next/cache";
+import {
+  mangabakaProvider,
+  mangaBakaSearchParams,
+  searchMangaBaka,
+} from "./providers/mangabaka";
 import type { MangaProvider, CatalogQuery } from "./contract";
 
 // Every additional provider implements MangaProvider; pages never consume raw payloads.
 export const catalogProvider: MangaProvider = mangabakaProvider;
+// Cache the validated catalog page rather than the upstream response.
+const cachedMangaBakaSearch = unstable_cache(
+  searchMangaBaka,
+  ["mangabaka-search-v1"],
+  { revalidate: 300 }
+);
 export const searchManga = (input: CatalogQuery) =>
-  catalogProvider.search(input);
+  cachedMangaBakaSearch(mangaBakaSearchParams(input));
 export async function getPopularManga(page = 1, perPage = 10) {
   return (await searchManga({ sort: "popular", page, perPage })).items;
 }

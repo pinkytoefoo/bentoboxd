@@ -24,7 +24,7 @@ export function ModerationControl({
       {!open ? (
         <button
           type="button"
-          className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted"
+          className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
           onClick={() => {
             setOpen(true);
             setMessage("");
@@ -54,7 +54,7 @@ export function ModerationControl({
             });
           }}
         >
-          <label className="block space-y-1 text-xs">
+          <label className="block space-y-1 text-sm">
             <span>Reason for {label.toLowerCase()}</span>
             <input
               aria-label={`Reason for ${label.toLowerCase()}`}
@@ -67,17 +67,17 @@ export function ModerationControl({
             />
           </label>
           {action === "hide" && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               The text will be cleared. Replies and report evidence remain.
             </p>
           )}
           {action === "suspend" && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Ends current sessions and blocks sign-in and app changes until
               restored.
             </p>
           )}
-          <div className="flex gap-3 text-xs">
+          <div className="flex gap-3 text-sm">
             <button
               type="submit"
               disabled={pending || !reason.trim()}
@@ -95,7 +95,7 @@ export function ModerationControl({
           </div>
         </form>
       )}
-      <p role="status" className="text-xs text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground">
         {message}
       </p>
     </div>

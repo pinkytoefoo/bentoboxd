@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { profileInput, validAvatar } from "../lib/profiles/validation";
+import { discordAvatar, profileInput, validAvatar } from "../lib/profiles/validation";
+
+test("auth fallback avatars accept only Discord CDN avatar paths", () => {
+  const discord = "https://cdn.discordapp.com";
+  for (const path of [
+    "/embed/avatars/0.png",
+    "/avatars/123456789012345678/a_0123456789abcdef0123456789abcdef.gif",
+  ]) {
+    assert.equal(discordAvatar(discord + path), discord + path);
+  }
+  for (const value of [
+    "https://example.test/avatar.png",
+    `${discord}/attachments/example.png`,
+    `${discord}/embed/avatars/0.png?size=128`,
+    "data:image/png;base64,abcd",
+    null,
+  ]) {
+    assert.equal(discordAvatar(value), null);
+  }
+});
 
 test("profile text and pins enforce boundaries without accepting a user identity", () => {
   const input = {

@@ -9,27 +9,29 @@ export function CommunityRating({
   const max = Math.max(1, ...summary.buckets);
   return (
     <section
-      className="space-y-4 rounded-xl border border-border/70 p-5"
+      className="max-w-lg space-y-4"
       aria-labelledby="community-rating-heading"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="community-rating-heading" className="text-base font-semibold">
+          <h2 id="community-rating-heading" className="text-xl font-bold">
             Community rating
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {summary.count.toLocaleString()}{" "}
-            {summary.count === 1 ? "rating" : "ratings"} on bentoboxd
-          </p>
+          {summary.count > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {summary.count.toLocaleString()}{" "}
+              {summary.count === 1 ? "rating" : "ratings"} on bentoboxd
+            </p>
+          )}
         </div>
         {summary.average === null ? (
           <p className="text-sm text-muted-foreground">No ratings yet</p>
         ) : (
           <div className="flex items-center gap-3">
             <RatingStars value={summary.average} />
-            <span className="text-xl font-semibold tabular-nums">
+            <span className="text-3xl font-bold tracking-tight tabular-nums">
               {summary.average.toFixed(2)}
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-sm font-normal text-muted-foreground">
                 {" "}
                 / 5
               </span>
@@ -39,18 +41,18 @@ export function CommunityRating({
       </div>
       {summary.count > 0 && (
         <>
-          <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
+          <div className="flex h-24 items-end gap-1.5" aria-hidden="true">
             {summary.buckets.map((count, i) => (
               <div
                 key={i}
-                className="flex h-full flex-1 flex-col justify-end gap-1"
+                className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1"
                 title={`${(i + 1) / 2} stars: ${count} ratings`}
               >
                 <div
-                  className="min-h-0.5 rounded-t-sm bg-primary/70"
+                  className="min-h-0.5 rounded-t-sm bg-primary/85"
                   style={{ height: `${(count / max) * 70}%` }}
                 />
-                <span className="text-center text-[10px] text-muted-foreground">
+                <span className="text-center text-sm text-muted-foreground">
                   {(i + 1) / 2}
                 </span>
               </div>

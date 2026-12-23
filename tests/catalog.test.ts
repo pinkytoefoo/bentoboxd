@@ -222,3 +222,33 @@ test("popular discovery requests best rank first, trending stays separate, and t
     globalThis.fetch = originalFetch;
   }
 });
+
+test("large search responses keep only compact catalog data for caching", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    const description = "Synopsis ".repeat(300_000);
+    const record = sample({ description });
+    globalThis.fetch = async (input, options) => {
+      if (String(input).includes("/search?")) {
+        assert.equal(options?.cache, "no-store");
+        return Response.json({
+          data: [record],
+          pagination: { next: "page-2" },
+        });
+      }
+      return Response.json({ data: record });
+    };
+    const page = await mangabakaProvider.search({ page: 1, perPage: 24 });
+    assert.equal(page.hasNextPage, true);
+    assert.equal(page.items[0].description, description.slice(0, 600));
+    assert.deepEqual(page.items[0].genres, ["Action"]);
+    assert.equal(page.items[0].sources[1].externalId, "123");
+    assert.ok(JSON.stringify(page).length < 2_000);
+    assert.equal(
+      (await mangabakaProvider.getById("42"))?.description,
+      description
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

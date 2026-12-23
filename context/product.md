@@ -18,13 +18,13 @@ Focus on expressive, restrained profiles and manga-specific context: ratings can
 
 **MVP:** accounts, custom public profiles, private account settings, manga discovery/detail pages, reading status and favorites, independent ratings, local community averages and distributions, and a small set of curated official destinations where available.
 
-**Current expansion:** manga comments and replies with spoiler controls and admin moderation have been implemented at the owner's request. **Next:** short written reviews and shareable curated lists. Reviews explain ratings; comments support conversation. Keep those concepts distinct.
+**Current expansion:** manga comments and replies with spoiler controls and admin moderation have been implemented at the owner's request. Written reviews are available on manga pages and profiles. Shareable curated lists remain a future option. Reviews explain ratings; comments support conversation. Keep those concepts distinct.
 
 **Deferred:** real-time channels, private messages, user-created servers, voice/video, presence, gamification, premium subscriptions, and algorithmic feeds. Channels are a possible later product, not an obligation.
 
 ## Visual direction
 
-**Confirmed:** minimal, satisfying UI guided by the supplied profile reference. Plain section labels, compact account header, readable statistics, manga covers, restrained borders and color. Avoid oversized greetings and promotional filler.
+**Confirmed:** minimal, satisfying UI guided by the supplied profile reference. The site should feel like a reader’s collection. Use a compact featured manga above trending and popular shelves, with unobstructed covers and five-star community averages where available. Label external scores separately. Use a black-and-white interface with color reserved for manga covers and avatars. Use lowercase interface text and a sans serif typeface. Preserve the original casing of titles, names, and reader-written text. Use Library consistently for saved manga. Let spacing group content. Avoid decorative lines, pills, filler labels, tiny secondary text and ornamental arrows.
 
 **Recommended:** profile customization means avatar, display name, short bio, and pinned favorites initially. Defer arbitrary HTML/CSS, elaborate badges, and large cosmetic systems. Core navigation and controls must work on mobile, with keyboard access and clear focus states.
 

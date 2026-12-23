@@ -15,23 +15,25 @@ export function Reviews({
   signedIn,
   reference,
   ownReview,
+  signInUrl,
 }: {
   initial: ReviewPage;
   cursor?: ReviewPage["next"];
   signedIn: boolean;
   reference?: string;
+  signInUrl?: string;
   ownReview?: ReviewView | null;
 }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const page = initial;
   const display = (item: ReviewView) => (
-    <div key={revision(item)} className="space-y-3 py-5 first:pt-0">
+    <div key={revision(item)} className="max-w-[70ch] space-y-3 py-7 first:pt-0">
       <div className="flex flex-wrap items-center gap-3">
         {!reference && (
           <Link
             href={`/manga/${item.mangaId}#reviews`}
-            className="text-sm font-medium hover:underline"
+            className="text-sm font-medium normal-case hover:underline"
           >
             {item.title}
           </Link>
@@ -39,7 +41,7 @@ export function Reviews({
         {item.score !== null && (
           <div className="flex items-center gap-2">
             <RatingStars value={item.score / 2} />
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {item.score / 2} / 5
             </span>
           </div>
@@ -57,19 +59,18 @@ export function Reviews({
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className="scroll-mt-24 space-y-6 border-t pt-8"
+      className="scroll-mt-24 space-y-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id="reviews-heading" className="text-xl font-semibold">
+        <h2 id="reviews-heading" className="shelf-title">
           Reviews
         </h2>
-        <span className="text-xs text-muted-foreground">Newest first</span>
       </div>
       {reference &&
         (signedIn ? (
           ownReview ? (
-            <div className="space-y-3 rounded-lg border p-4">
-              <p className="text-xs text-muted-foreground">Your review</p>
+            <div className="space-y-3 rounded-md bg-muted p-4">
+              <p className="text-sm text-muted-foreground">Your review</p>
               {display(ownReview)}
             </div>
           ) : (
@@ -77,7 +78,7 @@ export function Reviews({
           )
         ) : (
           <p className="text-sm text-muted-foreground">
-            <Link href="/auth/login" className="underline">
+            <Link href={signInUrl ?? "/auth/login"} className="underline">
               Sign in
             </Link>{" "}
             to write a review.

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { PublicationStatus } from "@/types/manga";
 import {
   CatalogError,
+  type CatalogQuery,
   type CatalogManga,
   type MangaProvider,
 } from "../contract";
@@ -136,13 +137,13 @@ export function normalizeSeries(series: Series): CatalogManga {
         name: t.name,
         description: t.description ?? undefined,
       })),
-      sources: [
-        { provider: "mangabaka", externalId: String(series.id) },
-        ...Object.entries(series.source ?? {}).flatMap(([provider, value]) =>
-          value.id != null && isKnownProvider(provider)
-            ? [{ provider, externalId: String(value.id) }]
-            : []
-        ),
+    sources: [
+      { provider: "mangabaka", externalId: String(series.id) },
+      ...Object.entries(series.source ?? {}).flatMap(([provider, value]) =>
+        value.id != null && isKnownProvider(provider)
+          ? [{ provider, externalId: String(value.id) }]
+          : []
+      ),
     ],
     attribution: { name: "MangaBaka", url: series.canonical_url },
   };
@@ -152,11 +153,13 @@ const publicSeries = (series: Series) =>
   ["safe", "suggestive"].includes(series.content_rating) &&
   ["manga", "manhwa", "manhua", "oel"].includes(series.type);
 
-async function request(path: string) {
+async function request(path: string, cacheResponse = true) {
   try {
     const response = await fetch(`https://api.mangabaka.org${path}`, {
       headers: { Accept: "application/json" },
-      next: { revalidate: 300 },
+      ...(cacheResponse
+        ? { next: { revalidate: 300 } }
+        : { cache: "no-store" }),
       signal: AbortSignal.timeout(12_000),
     });
     if (response.status === 404) return null;
@@ -198,49 +201,70 @@ async function getSeries(externalId: string): Promise<CatalogManga | null> {
   throw new CatalogError("The catalog reference could not be resolved.");
 }
 
+function normalizeSearchSeries(series: Series): CatalogManga {
+  // Shelves and search need cover, title, genres, source IDs and a short preview.
+  // Full descriptions, alternate titles, authors and tags remain on detail lookups.
+  const result = normalizeSeries({
+    ...series,
+    description: series.description?.slice(0, 600),
+    authors: undefined,
+    tags_v2: series.tags_v2?.filter((tag) => tag.is_genre),
+  });
+  delete result.alternativeTitles;
+  return result;
+}
+
+export function mangaBakaSearchParams(input: CatalogQuery) {
+  const query = input.query?.trim().slice(0, 200);
+  const page = Math.max(1, Math.min(120, Math.floor(input.page ?? 1)));
+  const perPage = Math.max(1, Math.min(100, Math.floor(input.perPage ?? 24)));
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(perPage),
+    sort_by: query
+      ? "relevance_desc"
+      : input.sort === "trending"
+        ? "trending_30d"
+        : // Popularity is an ordinal rank: 1 is most popular, not a count.
+          "popularity_asc",
+  });
+  for (const type of ["manga", "manhwa", "manhua", "oel"])
+    params.append("type", type);
+  for (const rating of ["safe", "suggestive"])
+    params.append("content_rating", rating);
+  if (query) params.set("q", query);
+  const genre = catalogGenre(input.genre);
+  const status = catalogStatus(input.status);
+  if (genre) params.set("genre", genre);
+  if (status) params.set("status", status);
+  return params.toString();
+}
+
+export async function searchMangaBaka(params: string) {
+  const parsed = z
+    .object({
+      data: z.array(seriesSchema),
+      pagination: z.object({ next: z.string().nullable() }),
+    })
+    .safeParse(await request(`/v1/series/search?${params}`, false));
+  if (!parsed.success)
+    throw new CatalogError(
+      "The manga catalog returned an unexpected response."
+    );
+  return {
+    items: parsed.data.data
+      .filter((s) => s.state === "active" && publicSeries(s))
+      .map(normalizeSearchSeries),
+    page: Number(new URLSearchParams(params).get("page")),
+    hasNextPage: parsed.data.pagination.next !== null,
+  };
+}
+
 export const mangabakaProvider: MangaProvider = {
   name: "mangabaka",
   getById: getSeries,
-  async search(input) {
-    const query = input.query?.trim().slice(0, 200);
-    const page = Math.max(1, Math.min(120, Math.floor(input.page ?? 1)));
-    const perPage = Math.max(1, Math.min(100, Math.floor(input.perPage ?? 24)));
-    const params = new URLSearchParams({
-      page: String(page),
-      limit: String(perPage),
-      sort_by: query
-        ? "relevance_desc"
-        : input.sort === "trending"
-          ? "trending_30d"
-          // Popularity is an ordinal rank: 1 is most popular, not a count.
-          : "popularity_asc",
-    });
-    for (const type of ["manga", "manhwa", "manhua", "oel"])
-      params.append("type", type);
-    for (const rating of ["safe", "suggestive"])
-      params.append("content_rating", rating);
-    if (query) params.set("q", query);
-    const genre = catalogGenre(input.genre);
-    const status = catalogStatus(input.status);
-    if (genre) params.set("genre", genre);
-    if (status) params.set("status", status);
-    const parsed = z
-      .object({
-        data: z.array(seriesSchema),
-        pagination: z.object({ next: z.string().nullable() }),
-      })
-      .safeParse(await request(`/v1/series/search?${params}`));
-    if (!parsed.success)
-      throw new CatalogError(
-        "The manga catalog returned an unexpected response."
-      );
-    return {
-      items: parsed.data.data
-        .filter((s) => s.state === "active" && publicSeries(s))
-        .map(normalizeSeries),
-      page,
-      hasNextPage: parsed.data.pagination.next !== null,
-    };
+  search(input) {
+    return searchMangaBaka(mangaBakaSearchParams(input));
   },
   async findBySource(source) {
     if (source.provider === "mangabaka") return getSeries(source.externalId);

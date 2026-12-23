@@ -1,18 +1,18 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
+import { mangaRatingStats } from "@/drizzle/schemas/rating";
 import { catalogProvider, getManga } from "./index";
 import type { CatalogManga } from "./contract";
 
 function sourceConditions(data: CatalogManga) {
   // Only link the primary source and legacy AniList identity automatically.
-  return data.sources
-    .map((s) =>
-      and(
-        eq(mangaSource.provider, s.provider),
-        eq(mangaSource.externalId, s.externalId)
-      )
-    );
+  return data.sources.map((s) =>
+    and(
+      eq(mangaSource.provider, s.provider),
+      eq(mangaSource.externalId, s.externalId)
+    )
+  );
 }
 
 export async function findLibraryManga(data: CatalogManga) {
@@ -91,4 +91,47 @@ export async function ensureLibraryManga(data: CatalogManga) {
     }
     return id;
   });
+}
+
+// One lookup for both shelves, including legacy source mappings.
+export async function catalogAverages(items: CatalogManga[]) {
+  const conditions = items.flatMap(sourceConditions);
+  const result = new Map<string, number>();
+  if (!conditions.length) return result;
+  const rows = await db
+    .select({
+      provider: mangaSource.provider,
+      externalId: mangaSource.externalId,
+      mangaId: mangaSource.mangaId,
+      sum: mangaRatingStats.ratingSum,
+      count: mangaRatingStats.ratingCount,
+    })
+    .from(mangaSource)
+    .leftJoin(
+      mangaRatingStats,
+      eq(mangaRatingStats.mangaId, mangaSource.mangaId)
+    )
+    .where(or(...conditions))
+    .catch((error: unknown) => {
+      console.error("Catalog ratings unavailable", error);
+      return [];
+    });
+  for (const item of items) {
+    const matches = rows.filter((row) =>
+      item.sources.some(
+        (source) =>
+          source.provider === row.provider &&
+          source.externalId === row.externalId
+      )
+    );
+    const first = matches[0];
+    if (
+      first?.count &&
+      first.sum != null &&
+      matches.every((row) => row.mangaId === first.mangaId)
+    ) {
+      result.set(item.id, first.sum / (2 * first.count));
+    }
+  }
+  return result;
 }

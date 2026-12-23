@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { LoginTab } from "../_components/login-tab";
+
+export const metadata: Metadata = {
+  referrer: "no-referrer",
+  robots: { index: false, follow: false },
+};
 
 export default async function Auth({
   searchParams,
@@ -7,10 +13,8 @@ export default async function Auth({
 }) {
   const { returnTo } = await searchParams;
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <LoginTab returnTo={returnTo} />
-      </div>
-    </div>
+    <main className="mx-auto max-w-md px-6 py-12">
+      <LoginTab returnTo={returnTo} />
+    </main>
   );
 }

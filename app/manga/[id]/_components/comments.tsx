@@ -78,7 +78,9 @@ export function Composer({
             onDone?.();
             router.refresh();
           } catch {
-            setError(`Your ${review ? "review" : "comment"} couldn’t be saved. Please try again.`);
+            setError(
+              `Your ${review ? "review" : "comment"} couldn’t be saved. Please try again.`
+            );
           }
         });
       }}
@@ -102,7 +104,7 @@ export function Composer({
           className="w-full resize-y rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input
               type="checkbox"
               checked={spoiler}
@@ -110,7 +112,7 @@ export function Composer({
             />
             Contains spoilers
           </label>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {body.length} / 3000
           </span>
         </div>
@@ -118,7 +120,7 @@ export function Composer({
           <button
             type="submit"
             disabled={!body.trim()}
-            className="rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-40"
+            className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
           >
             {pending
               ? "Saving…"
@@ -134,14 +136,14 @@ export function Composer({
             <button
               type="button"
               onClick={onCancel}
-              className="text-xs text-muted-foreground hover:underline"
+              className="text-sm text-muted-foreground hover:underline"
             >
               Cancel
             </button>
           )}
         </div>
       </fieldset>
-      <p role="status" className="text-xs text-destructive">
+      <p role="status" className="text-sm text-destructive">
         {error}
       </p>
     </form>
@@ -191,8 +193,8 @@ export function CommentItem({
       id={`${review ? "review" : "comment"}-${item.id}`}
       className="scroll-mt-24 space-y-3"
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <span className="font-medium">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <span className="font-medium normal-case">
           {item.username ? (
             <Link
               href={`/u/${encodeURIComponent(item.username)}`}
@@ -213,12 +215,10 @@ export function CommentItem({
           })}
         </time>
         {item.updatedAt !== item.createdAt && !item.removed && (
-          <span className="text-muted-foreground">edited</span>
+          <span className="text-muted-foreground">Edited</span>
         )}
         {item.spoiler && !item.removed && (
-          <span className="rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground">
-            Spoiler
-          </span>
+          <span className="text-sm font-medium">Spoiler</span>
         )}
       </div>
       {item.removed ? (
@@ -235,7 +235,7 @@ export function CommentItem({
         <button
           type="button"
           disabled={pending}
-          className="w-full rounded-lg border border-dashed bg-muted/20 px-4 py-4 text-left text-sm text-muted-foreground hover:bg-muted/40"
+          className="w-full rounded-md bg-muted px-4 py-4 text-left text-sm font-medium hover:underline"
           onClick={() =>
             action(async () => {
               const result = await revealComment(item.id);
@@ -252,13 +252,13 @@ export function CommentItem({
         </button>
       ) : (
         <div className="space-y-2">
-          <p className="text-sm leading-6 break-words whitespace-pre-wrap">
+          <p className="leading-7 break-words whitespace-pre-wrap normal-case">
             {revealed ?? item.body}
           </p>
           {item.spoiler && (
             <button
               type="button"
-              className="text-xs text-muted-foreground hover:underline"
+              className="text-sm text-muted-foreground hover:underline"
               onClick={() => setRevealed(null)}
             >
               Hide spoiler
@@ -267,7 +267,7 @@ export function CommentItem({
         </div>
       )}
       {!item.removed && !editing && (
-        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           {isRoot && signedIn && (
             <button
               type="button"
@@ -318,7 +318,7 @@ export function CommentItem({
         </div>
       )}
       {confirmDelete && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
           <span>{review ? "Delete this review?" : "Delete this comment?"}</span>
           <button
             type="button"
@@ -365,7 +365,7 @@ export function CommentItem({
             });
           }}
         >
-          <label className="block space-y-1 text-xs">
+          <label className="block space-y-1 text-sm">
             <span>Report reason</span>
             <select
               aria-label="Report reason"
@@ -388,7 +388,7 @@ export function CommentItem({
             placeholder="Details (optional)"
             className="w-full rounded border bg-background px-2 py-2 text-sm"
           />
-          <div className="flex gap-3 text-xs">
+          <div className="flex gap-3 text-sm">
             <button
               type="submit"
               disabled={pending}
@@ -412,7 +412,7 @@ export function CommentItem({
           />
         </div>
       )}
-      <p role="status" className="text-xs text-destructive">
+      <p role="status" className="text-sm text-destructive">
         {error}
       </p>
       {children}
@@ -455,7 +455,7 @@ function Thread({
             <button
               type="button"
               disabled={pending}
-              className="text-xs text-muted-foreground hover:underline"
+              className="text-sm text-muted-foreground hover:underline"
               onClick={() =>
                 start(async () => {
                   try {
@@ -478,7 +478,7 @@ function Thread({
               {pending ? "Loading…" : "More replies"}
             </button>
           )}
-          <p role="status" className="text-xs text-destructive">
+          <p role="status" className="text-sm text-destructive">
             {error}
           </p>
         </div>
@@ -492,11 +492,13 @@ export function Comments({
   mangaId,
   initial,
   signedIn,
+  signInUrl,
 }: {
   reference: string;
   mangaId: number | null;
   initial: ThreadPage;
   signedIn: boolean;
+  signInUrl: string;
 }) {
   const [page, setPage] = useState(initial);
   const [lastInitial, setLastInitial] = useState(initial);
@@ -509,21 +511,20 @@ export function Comments({
   return (
     <section
       id="comments"
-      className="mt-12 scroll-mt-24 space-y-6 border-t pt-8"
+      className="mt-12 scroll-mt-24 space-y-6"
       aria-labelledby="comments-heading"
     >
       <div className="flex items-center justify-between">
-        <h2 id="comments-heading" className="text-xl font-semibold">
+        <h2 id="comments-heading" className="shelf-title">
           Comments
         </h2>
-        <span className="text-xs text-muted-foreground">Newest first</span>
       </div>
       {signedIn ? (
         <Composer reference={reference} />
       ) : (
-        <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <Link
-            href="/auth/login"
+            href={signInUrl}
             className="text-foreground underline underline-offset-4"
           >
             Sign in
@@ -569,7 +570,7 @@ export function Comments({
           {pending ? "Loading…" : "More comments"}
         </button>
       )}
-      <p role="status" className="text-xs text-destructive">
+      <p role="status" className="text-sm text-destructive">
         {error}
       </p>
     </section>

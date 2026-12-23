@@ -11,10 +11,12 @@ export function RatingControls({
   reference,
   initialScore,
   isSignedIn,
+  signInUrl,
 }: {
   reference: string;
   initialScore: number | null;
   isSignedIn: boolean;
+  signInUrl: string;
 }) {
   const group = useId();
   const router = useRouter();
@@ -62,11 +64,11 @@ export function RatingControls({
   }
 
   return (
-    <div className="space-y-3 border-t pt-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">Your rating</h2>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {score === null ? "Not rated" : `${score / 2} / 5`}
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {score === null ? "" : `${score / 2} / 5`}
         </span>
       </div>
       {isSignedIn ? (
@@ -95,7 +97,7 @@ export function RatingControls({
                           onMouseEnter={() => !pending && setPreview(value)}
                         >
                           <input
-                            className="absolute inset-0 size-full cursor-pointer opacity-0"
+                            className="absolute inset-0 size-full cursor-pointer normal-case opacity-0 placeholder:lowercase"
                             type="radio"
                             ref={value === 1 ? firstInput : undefined}
                             name={group}
@@ -133,13 +135,13 @@ export function RatingControls({
               </div>
             </div>
           </fieldset>
-          <div className="flex min-h-5 items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <span>
               {pending
                 ? "Saving…"
                 : preview !== null
                   ? `${preview / 2} stars`
-                  : "Half-star increments"}
+                  : null}
             </span>
             {score !== null && (
               <button
@@ -155,14 +157,14 @@ export function RatingControls({
           <p
             role="status"
             aria-live="polite"
-            className="text-xs text-muted-foreground"
+            className="text-sm text-muted-foreground"
           >
             {message}
           </p>
         </>
       ) : (
         <Link
-          href="/auth/login"
+          href={signInUrl}
           className="block rounded-lg border px-3 py-2 text-center text-sm hover:bg-muted"
         >
           Sign in to rate

@@ -22,7 +22,7 @@ export function RatingStars({
               width: `${Math.max(0, Math.min(1, value - star + 1)) * 100}%`,
             }}
           >
-            <Star className="size-5 fill-amber-400 text-amber-400" />
+            <Star className="size-5 fill-current text-foreground" />
           </span>
         </span>
       ))}

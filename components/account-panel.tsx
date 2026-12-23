@@ -10,7 +10,7 @@ export function AccountPanel({
 }) {
   return (
     <main className="mx-auto max-w-md space-y-6 px-6 py-16">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="page-title text-3xl sm:text-4xl">{title}</h1>
       {children}
       {signIn && (
         <Link

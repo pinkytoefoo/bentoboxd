@@ -9,24 +9,26 @@ export function PinnedManga({
   if (!items.length) return null;
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Favorites</h2>
-      <ul className="grid max-w-2xl grid-cols-2 gap-4 sm:grid-cols-4">
+      <h2 className="shelf-title">Favorites</h2>
+      <ul className="grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
         {items.map((item) => (
           <li key={item.id}>
             <Link
               href={`/manga/${item.id}`}
               className="group block space-y-2 rounded-lg focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted">
+              <div className="book">
                 <Image
                   src={item.cover}
-                  alt={item.title}
+                  alt=""
                   fill
-                  sizes="160px"
+                  sizes="(max-width:640px) 44vw, 212px"
                   className="object-cover transition group-hover:opacity-80"
                 />
               </div>
-              <p className="line-clamp-2 text-sm font-medium">{item.title}</p>
+              <p className="line-clamp-2 font-bold tracking-tight normal-case">
+                {item.title}
+              </p>
             </Link>
           </li>
         ))}

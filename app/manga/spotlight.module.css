@@ -1,0 +1,109 @@
+.spread {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 2%;
+  padding: 1.5rem 0 1rem;
+}
+.title {
+  font-size: clamp(2.5rem, 5.7vw, 4.9rem);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  margin: 0.75rem 0;
+}
+.title[data-long="true"] {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  transition: background var(--turn);
+}
+.controls button:hover,
+.controls button:active {
+  background: var(--muted);
+}
+.art {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.47;
+}
+.art::before {
+  content: "";
+  position: absolute;
+  inset: -6% -3%;
+  background: radial-gradient(currentColor 1px, transparent 1.35px) center/6px
+    6px;
+  opacity: 0.35;
+  mask-image: radial-gradient(ellipse, black 35%, transparent 73%);
+}
+.art > * {
+  position: absolute;
+  width: 40%;
+  aspect-ratio: 2/3;
+  left: 30%;
+  top: 6%;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 24px #0004,
+    0 2px 5px #0002;
+  transition:
+    transform var(--turn),
+    filter var(--turn);
+}
+.left,
+.right {
+  filter: brightness(0.82);
+}
+.left {
+  transform: translate(-58%, 5%) rotate(-13deg) scale(0.84);
+}
+.right {
+  transform: translate(58%, 5%) rotate(13deg) scale(0.84);
+}
+.front {
+  z-index: 1;
+  transform: rotate(-3deg);
+}
+@media (hover: hover) {
+  .left:hover {
+    transform: translate(-63%, 1%) rotate(-15deg) scale(0.86);
+    filter: none;
+  }
+  .right:hover {
+    transform: translate(63%, 1%) rotate(15deg) scale(0.86);
+    filter: none;
+  }
+  .front:hover {
+    transform: translateY(-5px);
+  }
+}
+@media (max-width: 767px) {
+  .spread {
+    grid-template-columns: 100%;
+    gap: 1.5rem;
+    padding: 0;
+  }
+  .art {
+    grid-row: 1;
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+  .title {
+    margin: 0.45rem 0;
+  }
+  .controls {
+    margin-left: auto;
+    gap: 0;
+  }
+}

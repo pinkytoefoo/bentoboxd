@@ -20,10 +20,7 @@ export function FlagQueue({
   const items = rows.slice(0, 20);
   const last = items.at(-1);
   return (
-    <section
-      className="space-y-4 border-t pt-8"
-      aria-labelledby="flags-heading"
-    >
+    <section className="space-y-4" aria-labelledby="flags-heading">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="flags-heading" className="text-lg font-medium">
           Flagged comments and reviews
@@ -49,22 +46,22 @@ export function FlagQueue({
           )}
         </nav>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Automatic checks only flag potential problems. Comments and reviews stay
         published until removed. Oldest first · 20 per page · Spoilers visible.
       </p>
       {status === "superseded" && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           These flags refer to earlier text. The author has since edited the
           comment.
         </p>
       )}
       {!items.length ? (
-        <p className="rounded-lg border p-5 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           No {status === "superseded" ? "changed" : status} flags.
         </p>
       ) : (
-        <div className="divide-y rounded-lg border px-5">
+        <div className="space-y-5">
           {items.map((flag) => (
             <article
               key={flag.id}
@@ -79,7 +76,7 @@ export function FlagQueue({
                   {flag.title} · {flag.kind === "review" ? "Review" : "Comment"}
                 </Link>
                 <time
-                  className="text-xs text-muted-foreground"
+                  className="text-sm text-muted-foreground"
                   dateTime={new Date(flag.created_at).toISOString()}
                 >
                   {new Date(flag.created_at).toLocaleString("en-US", {
@@ -90,11 +87,11 @@ export function FlagQueue({
                   UTC
                 </time>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Author:{" "}
                 {flag.username ? (
                   <Link
-                    className="underline"
+                    className="normal-case underline"
                     href={`/u/${encodeURIComponent(flag.username)}`}
                   >
                     {flag.username}
@@ -108,14 +105,14 @@ export function FlagQueue({
                 {flag.reasons.map((reason) => (
                   <li
                     key={reason}
-                    className="rounded border px-2 py-1 text-xs text-muted-foreground"
+                    className="rounded border px-2 py-1 text-sm text-muted-foreground"
                   >
                     {labels[reason] ?? reason}
                   </li>
                 ))}
               </ul>
               <div className="space-y-1">
-                <h3 className="text-xs font-medium text-muted-foreground">
+                <h3 className="text-sm font-medium text-muted-foreground">
                   Flagged text
                 </h3>
                 <p className="rounded-md bg-muted/30 p-3 text-sm break-words whitespace-pre-wrap">
@@ -123,7 +120,7 @@ export function FlagQueue({
                 </p>
               </div>
               <div className="space-y-1">
-                <h3 className="text-xs font-medium text-muted-foreground">
+                <h3 className="text-sm font-medium text-muted-foreground">
                   Current {flag.kind === "review" ? "review" : "comment"}
                 </h3>
                 <p className="text-sm break-words whitespace-pre-wrap">

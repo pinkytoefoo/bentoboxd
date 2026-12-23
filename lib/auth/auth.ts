@@ -8,9 +8,20 @@ import { APIError } from "better-auth/api";
 import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
 import { sendAccountEmail } from "./account-email";
 import { eq } from "drizzle-orm";
+import { discordAvatar } from "@/lib/profiles/validation";
 
 export const auth = betterAuth({
+  // Profile editing uses the app's own validated action. Account deletion
+  // completes through the token-bearing POST, which invokes the callback internally.
+  disabledPaths: ["/update-user", "/delete-user/callback"],
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({
+          data: { ...user, image: discordAvatar(user.image) },
+        }),
+      },
+    },
     session: {
       create: {
         before: async (session) => {

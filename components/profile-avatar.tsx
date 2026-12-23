@@ -32,7 +32,7 @@ export function ProfileAvatar({
           onError={() => setFailedImage(image)}
         />
       ) : (
-        <span aria-label={`${name}'s avatar`}>
+        <span className="normal-case" aria-label={`${name}'s avatar`}>
           {name.slice(0, 1).toUpperCase()}
         </span>
       )}

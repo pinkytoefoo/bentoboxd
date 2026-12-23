@@ -54,7 +54,7 @@ export function AccountControls({
           </button>
         )}
       </section>
-      <section className="space-y-3 border-t pt-6">
+      <section className="space-y-3">
         <h2 className="font-medium">Password</h2>
         <p className="text-sm text-muted-foreground">
           Set or reset a password using a link sent to your email.
@@ -67,7 +67,7 @@ export function AccountControls({
           Send reset link
         </button>
       </section>
-      <section className="space-y-3 border-t pt-6">
+      <section className="space-y-3">
         <h2 className="font-medium">Delete account</h2>
         <p className="text-sm text-muted-foreground">
           Your profile, avatar, favorites, bookmarks, ratings, and sessions will

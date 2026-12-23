@@ -79,7 +79,7 @@ export function ResetForm({ token }: { token: string }) {
             className="w-full rounded-lg border bg-background px-3 py-2"
           />
         </label>
-        <p className="text-xs text-muted-foreground">Use 8–128 characters.</p>
+        <p className="text-sm text-muted-foreground">Use 8–128 characters.</p>
         <button
           disabled={pending}
           className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"

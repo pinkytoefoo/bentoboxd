@@ -82,7 +82,7 @@ export default async function ModerationPage({
   return (
     <main className="mx-auto max-w-5xl space-y-10 px-6 py-10">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">Moderation</h1>
+        <h1 className="page-title text-3xl sm:text-4xl">Moderation</h1>
         <p className="text-sm text-muted-foreground">
           Review reports and manage suspensions. Reasons and actions are
           recorded.
@@ -110,15 +110,13 @@ export default async function ModerationPage({
             ))}
           </nav>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Oldest first · 20 per page · Spoilers are visible to moderators.
         </p>
         {reports.length === 0 ? (
-          <p className="rounded-lg border p-5 text-sm text-muted-foreground">
-            No {status} reports.
-          </p>
+          <p className="text-sm text-muted-foreground">No {status} reports.</p>
         ) : (
-          <div className="divide-y rounded-lg border px-5">
+          <div className="space-y-5">
             {reports.map((report) => (
               <article
                 key={report.id}
@@ -134,19 +132,19 @@ export default async function ModerationPage({
                     {report.kind === "review" ? "Review" : "Comment"}
                   </Link>
                   <time
-                    className="text-xs text-muted-foreground"
+                    className="text-sm text-muted-foreground"
                     dateTime={new Date(report.created_at).toISOString()}
                   >
                     {date(report.created_at)}
                   </time>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {reasons[report.reason]} · Reported by{" "}
                   {report.reporter ?? "Deleted account"} · Author:{" "}
                   {report.username ? (
                     <Link
                       href={`/u/${encodeURIComponent(report.username)}`}
-                      className="underline"
+                      className="normal-case underline"
                     >
                       {report.username}
                     </Link>
@@ -161,7 +159,7 @@ export default async function ModerationPage({
                   </p>
                 )}
                 <div className="space-y-1">
-                  <h3 className="text-xs font-medium text-muted-foreground">
+                  <h3 className="text-sm font-medium text-muted-foreground">
                     Reported text
                   </h3>
                   <p className="rounded-md bg-muted/30 p-3 text-sm break-words whitespace-pre-wrap">
@@ -169,7 +167,7 @@ export default async function ModerationPage({
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-xs font-medium text-muted-foreground">
+                  <h3 className="text-sm font-medium text-muted-foreground">
                     Current {report.kind === "review" ? "review" : "comment"}
                   </h3>
                   <p className="text-sm break-words whitespace-pre-wrap">
@@ -225,10 +223,7 @@ export default async function ModerationPage({
         </div>
       </section>
       <FlagQueue rows={flags} status={flagStatus} after={flagCursor.success} />
-      <section
-        className="space-y-4 border-t pt-8"
-        aria-labelledby="users-heading"
-      >
+      <section className="space-y-4" aria-labelledby="users-heading">
         <h2 id="users-heading" className="text-lg font-medium">
           Users
         </h2>
@@ -240,7 +235,7 @@ export default async function ModerationPage({
             defaultValue={query}
             maxLength={80}
             placeholder="Search username"
-            className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm"
+            className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm normal-case placeholder:lowercase"
           />
           <button className="rounded-md border px-3 py-2 text-sm">
             Search
@@ -254,7 +249,7 @@ export default async function ModerationPage({
             </Link>
           )}
         </form>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {query
             ? "Up to 25 matching usernames. Refine the search if needed."
             : "Suspended accounts · 25 per page"}
@@ -271,15 +266,15 @@ export default async function ModerationPage({
               className="flex flex-wrap items-start justify-between gap-4 py-3"
             >
               <div className="min-w-0 space-y-1">
-                <p className="text-sm font-medium">
+                <p className="text-sm font-medium normal-case">
                   {user.username ?? user.name}
                   {isAdminId(user.id) ? " · Admin" : ""}
                 </p>
-                <p className="text-xs break-all text-muted-foreground">
+                <p className="text-sm break-all text-muted-foreground">
                   {user.id}
                 </p>
                 {user.created_at && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Suspended {date(user.created_at)}
                   </p>
                 )}
@@ -308,20 +303,17 @@ export default async function ModerationPage({
           </Link>
         )}
       </section>
-      <section
-        className="space-y-4 border-t pt-8"
-        aria-labelledby="history-heading"
-      >
+      <section className="space-y-4" aria-labelledby="history-heading">
         <h2 id="history-heading" className="text-lg font-medium">
           Recent actions
         </h2>
-        <p className="text-xs text-muted-foreground">Latest 20 actions</p>
+        <p className="text-sm text-muted-foreground">Latest 20 actions</p>
         {!history.length && (
           <p className="text-sm text-muted-foreground">No actions recorded.</p>
         )}
         <ol className="divide-y">
           {history.map((entry) => (
-            <li key={entry.id} className="space-y-1 py-3 text-xs">
+            <li key={entry.id} className="space-y-1 py-3 text-sm">
               <p>
                 {entry.actor} · {entry.action} · {date(entry.created_at)}
               </p>

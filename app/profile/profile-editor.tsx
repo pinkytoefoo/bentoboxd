@@ -118,10 +118,11 @@ export function ProfileEditor({
   }
 
   return (
-    <section id="edit-profile" className="scroll-mt-24 space-y-4">
-      <h2 className="text-xl font-semibold">Edit profile</h2>
-      <form
-        className="space-y-6 rounded-xl border p-5 sm:p-6"
+    <section className="mt-5 max-w-2xl">
+      <h2 className="sr-only">Edit profile</h2>
+    <form
+      method="post"
+        className="space-y-6"
         onSubmit={(event) => {
           event.preventDefault();
           setMessage("");
@@ -161,7 +162,7 @@ export function ProfileEditor({
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     aria-label="Upload avatar"
-                    className="sr-only"
+                    className="sr-only normal-case placeholder:lowercase"
                     onChange={(event) => {
                       void upload(event.target.files?.[0]);
                       event.target.value = "";
@@ -171,7 +172,7 @@ export function ProfileEditor({
                 {avatar && (
                   <button
                     type="button"
-                    className="text-xs text-muted-foreground underline"
+                    className="text-sm text-muted-foreground underline"
                     onClick={() => {
                       uploadVersion.current++;
                       setPreparing(false);
@@ -183,7 +184,7 @@ export function ProfileEditor({
                   </button>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 PNG, JPEG, or WebP · up to 5 MB · square crop
               </p>
             </div>
@@ -192,6 +193,7 @@ export function ProfileEditor({
             <label className="block space-y-2">
               <span className="text-sm font-medium">Display name</span>
               <input
+                aria-label="Display name"
                 name="displayName"
                 required
                 maxLength={60}
@@ -199,13 +201,14 @@ export function ProfileEditor({
                 onChange={(event) => setDisplayName(event.target.value)}
                 className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
               />
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-sm text-muted-foreground">
                 Your username and profile URL stay the same.
               </span>
             </label>
             <label className="block space-y-2">
               <span className="text-sm font-medium">Bio</span>
               <textarea
+                aria-label="Bio"
                 name="bio"
                 maxLength={500}
                 rows={3}
@@ -213,30 +216,27 @@ export function ProfileEditor({
                 onChange={(event) => setBio(event.target.value)}
                 className="w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
               />
-              <span className="block text-right text-xs text-muted-foreground">
+              <span className="block text-right text-sm text-muted-foreground">
                 {bio.length} / 500
               </span>
             </label>
           </div>
-          <div className="space-y-4 border-t pt-5">
+          <div className="space-y-4">
             <div className="flex justify-between gap-2">
               <div>
                 <h3 className="text-sm font-medium">Pinned favorites</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Choose up to four manga for your public profile.
                 </p>
               </div>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {pins.length} / 4
               </span>
             </div>
             {pins.length > 0 && (
               <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {pins.map((pin, index) => (
-                  <li
-                    key={pin.reference}
-                    className="space-y-2 rounded-lg border p-2"
-                  >
+                  <li key={pin.reference} className="space-y-2">
                     <div className="relative aspect-[2/3] overflow-hidden rounded bg-muted">
                       <Image
                         src={pin.cover}
@@ -246,7 +246,7 @@ export function ProfileEditor({
                         className="object-cover"
                       />
                     </div>
-                    <p className="line-clamp-2 text-xs font-medium">
+                    <p className="line-clamp-2 text-sm font-medium normal-case">
                       {pin.title}
                     </p>
                     <div className="flex justify-between">
@@ -334,13 +334,15 @@ export function ProfileEditor({
                       key={item.reference}
                       className="flex items-center justify-between gap-3 p-3"
                     >
-                      <p className="min-w-0 text-sm">{item.title}</p>
+                      <p className="min-w-0 text-sm normal-case">
+                        {item.title}
+                      </p>
                       <button
                         type="button"
                         disabled={selected || pins.length >= 4}
                         aria-label={`Pin ${item.title}`}
                         onClick={() => setPins([...pins, item])}
-                        className="shrink-0 rounded-md border px-3 py-1.5 text-xs disabled:opacity-40"
+                        className="shrink-0 rounded-md border px-3 py-1.5 text-sm disabled:opacity-40"
                       >
                         {selected ? "Pinned" : "Pin"}
                       </button>
@@ -351,7 +353,7 @@ export function ProfileEditor({
             )}
           </div>
         </fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p
             role="status"
             aria-live="polite"

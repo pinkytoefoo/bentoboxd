@@ -15,11 +15,13 @@ export function ProfileRatings({
   return (
     <section id="ratings" className="scroll-mt-24 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">
+        <h2 className="shelf-title">
           Ratings{" "}
-          <span className="ml-1 text-sm font-normal text-muted-foreground">
-            {data.count}
-          </span>
+          {data.count > 0 && (
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
+              {data.count}
+            </span>
+          )}
         </h2>
         {data.average !== null && (
           <p className="text-sm text-muted-foreground">
@@ -28,26 +30,28 @@ export function ProfileRatings({
         )}
       </div>
       {data.items.length ? (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
           {data.items.map((item) => (
             <li key={item.mangaId}>
               <Link
                 href={`/manga/${item.mangaId}`}
                 className="group block space-y-2 rounded-lg focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted">
+                <div className="book">
                   <Image
                     src={item.cover}
-                    alt={item.title}
+                    alt=""
                     fill
                     sizes="(max-width: 640px) 45vw, 160px"
                     className="object-cover transition group-hover:opacity-80"
                   />
                 </div>
-                <p className="line-clamp-2 text-sm font-medium">{item.title}</p>
+                <p className="line-clamp-2 text-sm font-medium normal-case">
+                  {item.title}
+                </p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <RatingStars value={item.score / 2} />
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-sm text-muted-foreground">
                     {item.score / 2}
                   </span>
                 </div>

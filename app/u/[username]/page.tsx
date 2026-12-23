@@ -17,13 +17,7 @@ import { getReviews } from "@/lib/reviews/queries";
 import { Reviews } from "@/components/reviews";
 import { reviewCursor, type ReviewParams } from "@/lib/reviews/pagination";
 
-const SECTION_TITLES = {
-  reading: "reading",
-  completed: "completed",
-  planned: "planned",
-  dropped: "dropped",
-} as const;
-
+import { statusLabels } from "@/lib/library/validation";
 type Props = {
   params: Promise<{ username: string }>;
   searchParams: Promise<ReviewParams>;
@@ -32,7 +26,7 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
   const { username } = await params;
 
-  return { title: `${username}'s manga stash` };
+  return { title: `${username}'s library` };
 }
 
 export default async function ProfilePage({ params, searchParams }: Props) {
@@ -82,33 +76,36 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   ]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
-      <header className="space-y-4">
-        <div className="flex items-center gap-4">
-          <ProfileAvatar
-            image={customization?.avatar ?? null}
-            name={customization?.displayName ?? profile.name}
-          />
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {customization?.displayName ?? profile.name}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              @{profile.username}
-            </p>
+    <main className="wrap space-y-(--section-gap) pt-6 pb-12">
+      <div className="reader-intro">
+        <header className="space-y-4">
+          <div className="flex items-center gap-4">
+            <ProfileAvatar
+              size={80}
+              image={customization?.avatar ?? null}
+              name={customization?.displayName ?? profile.name}
+            />
+            <div>
+              <h1 className="page-title normal-case">
+                {customization?.displayName ?? profile.name}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground normal-case">
+                @{profile.username}
+              </p>
+            </div>
           </div>
-        </div>
-        {customization?.bio && (
-          <p className="max-w-2xl text-sm leading-6 break-words whitespace-pre-wrap text-muted-foreground">
-            {customization.bio}
+          {customization?.bio && (
+            <p className="max-w-2xl leading-6 break-words whitespace-pre-wrap normal-case">
+              {customization.bio}
+            </p>
+          )}
+          <p className="text-sm text-muted-foreground">
+            {entries.length} saved manga
           </p>
-        )}
-        <p className="text-xs text-muted-foreground">
-          {entries.length} manga stashed
-        </p>
-      </header>
+        </header>
 
-      <PinnedManga items={pins} />
+        <PinnedManga items={pins} />
+      </div>
 
       <ProfileRatings
         data={ratings}
@@ -122,12 +119,12 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         const items = entries.filter((e) => e.status === status);
         if (items.length === 0) return null;
         return (
-          <Shelf key={status} title={SECTION_TITLES[status]} items={items} />
+          <Shelf key={status} title={statusLabels[status]} items={items} />
         );
       })}
 
       {entries.length === 0 && (
-        <p className="text-muted-foreground">Nothing in this stash yet.</p>
+        <p className="text-muted-foreground">No saved manga yet.</p>
       )}
     </main>
   );
@@ -143,30 +140,27 @@ function Shelf({
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
-        <div className="h-5 w-1 rounded-full bg-primary" />
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-          {items.length}
-        </span>
+        <h2 className="shelf-title">{title}</h2>
+        <span className="text-sm text-muted-foreground">{items.length}</span>
       </div>
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+      <ul className="covers">
         {items.map((m) => (
           <li key={m.mangaId}>
             <Link
               href={`/manga/${m.mangaId}`}
               className="group block space-y-2"
             >
-              <div className="relative aspect-2/3 overflow-hidden rounded-lg border border-border/70 bg-muted">
+              <div className="book">
                 <Image
                   src={m.cover}
-                  alt={m.title}
-                  loading="eager"
+                  alt=""
+
                   fill
                   sizes="(max-width: 640px) 33vw, 180px"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="object-cover group-hover:opacity-85"
                 />
               </div>
-              <p className="line-clamp-2 text-xs font-medium text-foreground/80">
+              <p className="line-clamp-2 text-sm font-medium text-foreground/80 normal-case">
                 {m.title}
               </p>
             </Link>

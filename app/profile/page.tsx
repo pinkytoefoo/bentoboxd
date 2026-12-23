@@ -24,6 +24,7 @@ export default async function Profile({
   return (
     <ProfileDashboard
       name={session.user.displayUsername ?? session.user.name ?? "reader"}
+      editing={query.edit === "1"}
       ratingsPage={page}
       reviewCursor={reviewCursor(query)}
     />
