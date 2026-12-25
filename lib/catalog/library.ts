@@ -3,7 +3,7 @@ import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
 import { mangaRatingStats } from "@/drizzle/schemas/rating";
 import { catalogProvider, getManga } from "./index";
-import type { CatalogManga } from "./contract";
+import { CatalogError, type CatalogManga, type CatalogSource } from "./contract";
 
 function sourceConditions(data: CatalogManga) {
   // Only link the primary source and legacy AniList identity automatically.
@@ -26,20 +26,38 @@ export async function findLibraryManga(data: CatalogManga) {
   return ids[0] ?? null;
 }
 
-export async function resolveMangaPage(reference: string) {
+export async function resolveMangaPage(
+  reference: string,
+  database = db,
+  findBySource: (source: CatalogSource) => Promise<CatalogManga | null> = (
+    source
+  ) => catalogProvider.findBySource(source)
+) {
   if (/^[1-9]\d*$/.test(reference)) {
     const id = Number(reference);
     if (!Number.isSafeInteger(id) || id > 2147483647) return null;
-    const [source] = await db
+    const sources = await database
       .select()
       .from(mangaSource)
       .where(eq(mangaSource.mangaId, id))
       .orderBy(
         sql`case when ${mangaSource.provider} = 'mangabaka' then 0 else 1 end`,
-        mangaSource.provider
+        mangaSource.provider,
+        mangaSource.externalId
       )
-      .limit(1);
-    return source ? catalogProvider.findBySource(source) : null;
+      .limit(2);
+    let outage: CatalogError | undefined;
+    for (const source of sources) {
+      try {
+        const item = await findBySource(source);
+        if (item) return item;
+      } catch (error) {
+        if (!(error instanceof CatalogError)) throw error;
+        outage ??= error;
+      }
+    }
+    if (outage) throw outage;
+    return null;
   }
   return getManga(reference);
 }

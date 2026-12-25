@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { testDatabaseUrl } from "./test-database.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
@@ -9,12 +10,8 @@ test(
   "rating integrity, migration reruns, concurrency, rollback, and account deletion",
   { timeout: 120000 },
   async () => {
-    assert.ok(
-      process.env.DATABASE_URL,
-      "DATABASE_URL is required; all fixtures use an isolated temporary schema"
-    );
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl(),
       max: 8,
       connectionTimeoutMillis: 15000,
     });

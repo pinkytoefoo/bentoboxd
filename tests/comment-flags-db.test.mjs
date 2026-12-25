@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { testDatabaseUrl } from "./test-database.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -18,7 +19,7 @@ test(
     const previous = process.env.ADMIN_USER_IDS;
     process.env.ADMIN_USER_IDS = "admin";
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl(),
       connectionTimeoutMillis: 15000,
     });
     const d = drizzle(pool);

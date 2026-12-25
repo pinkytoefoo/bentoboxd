@@ -5,29 +5,14 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "pg";
-
-function databaseTarget(connectionString) {
-  const url = new URL(connectionString);
-  const host = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-    ? "loopback"
-    : url.hostname;
-  return [host, url.port || "5432", decodeURIComponent(url.pathname)];
-}
+import { testDatabaseUrl } from "./test-database.mjs";
 
 test(
   "signup/verification, reset, single-use/expired links and confirmed deletion",
   { timeout: 120000 },
   async () => {
-    const testDatabaseUrl = process.env.TEST_DATABASE_URL;
-    assert.ok(testDatabaseUrl, "TEST_DATABASE_URL must point to a disposable database");
-    if (process.env.DATABASE_URL) {
-      assert.notDeepEqual(
-        databaseTarget(testDatabaseUrl),
-        databaseTarget(process.env.DATABASE_URL),
-        "Account E2E requires a separate database from the application"
-      );
-    }
-    process.env.DATABASE_URL = testDatabaseUrl;
+    const connectionString = testDatabaseUrl();
+    process.env.DATABASE_URL = connectionString;
     process.env.NODE_ENV = "test";
     process.env.ACCOUNT_EMAIL_TRANSPORT = "outbox";
     process.env.BETTER_AUTH_URL = "http://localhost:3099";
@@ -36,7 +21,7 @@ test(
     const { db } = await import("../drizzle/db.ts");
     const { createEmailVerificationToken } = await import("better-auth/api");
     const pool = new Pool({
-      connectionString: testDatabaseUrl,
+      connectionString,
       connectionTimeoutMillis: 15000,
     });
     const suffix = randomUUID().slice(0, 8);

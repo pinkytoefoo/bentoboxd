@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { testDatabaseUrl } from "./test-database.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -16,7 +17,7 @@ test(
     const name = `codex_library_test_${randomUUID().replaceAll("-", "")}`;
     assert.match(name, /^codex_library_test_[a-f0-9]{32}$/);
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl(),
       connectionTimeoutMillis: 15000,
     });
     const database = drizzle(pool);
@@ -169,6 +170,17 @@ test(
           )
         ).rows[0].status,
         "reading"
+      );
+      await query(
+        "update library_write_limit set window_start=now()-interval '2 minutes' where user_id='one'"
+      );
+      assert.deepEqual(
+        await mutateLibrary("one", { mangaId: 2, status: "dropped" }, isolated),
+        { ok: true }
+      );
+      assert.deepEqual(
+        (await getLibrary("one", "dropped", 1, isolated)).items.map(({ id }) => id),
+        [2, 52]
       );
       await query("delete from manga_entry where user_id='two'");
       const empty = await getLibrary("two", "all", 90, isolated);

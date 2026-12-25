@@ -1,5 +1,14 @@
 # bentoboxd
 
+Install dependencies with `bun install --frozen-lockfile`. Bun's lockfile is the
+dependency source for builds and advisory checks.
+
+Run `bun run test` for the unit and provider-contract suites. Run
+`bun run test:db` with `TEST_DATABASE_URL` set to a disposable PostgreSQL database
+whose role can create schemas. Use a separate database from `DATABASE_URL`.
+The account lifecycle suite, `bun run test:accounts:e2e`, also needs the test
+database to have the application's migrations.
+
 ## Library
 
 Signed-in users can manage all saved manga at `/library`, filter by reading status, change status or remove entries, and navigate 24 entries per page. Removing a save preserves ratings and favorites. Run `npm run db:migrate:library` for each database. Tests: `npm run test:library` and `npm run test:library:db`. See [library behavior and validation](context/library.md).

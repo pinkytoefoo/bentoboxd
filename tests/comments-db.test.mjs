@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { testDatabaseUrl } from "./test-database.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
@@ -11,7 +12,7 @@ test(
     const schema = `codex_comment_test_${randomUUID().replaceAll("-", "")}`;
     assert.match(schema, /^codex_comment_test_[a-f0-9]{32}$/);
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl(),
       connectionTimeoutMillis: 15000,
     });
     let created = false;

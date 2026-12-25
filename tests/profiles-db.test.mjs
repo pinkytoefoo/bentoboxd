@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { testDatabaseUrl } from "./test-database.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
@@ -9,11 +10,10 @@ test(
   "profile constraints, pin order, rollback, migration reruns and account cascades",
   { timeout: 60000 },
   async () => {
-    assert.ok(process.env.DATABASE_URL);
     const schema = `codex_profile_test_${randomUUID().replaceAll("-", "")}`;
     assert.match(schema, /^codex_profile_test_[a-f0-9]{32}$/);
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: testDatabaseUrl(),
       connectionTimeoutMillis: 15000,
     });
     let created = false;
