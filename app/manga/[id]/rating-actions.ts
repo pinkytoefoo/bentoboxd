@@ -10,6 +10,7 @@ import { ensureLibraryManga, resolveMangaPage } from "@/lib/catalog/library";
 import { ratingInput } from "@/lib/ratings/validation";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
 import { isSuspended, suspensionMessage } from "@/lib/moderation/suspensions";
+import { parseProviderReference } from "@/lib/catalog/reference";
 
 export async function saveRating(
   input: unknown
@@ -44,16 +45,19 @@ export async function saveRating(
         .where(eq(manga.id, id));
       mangaId = row?.id ?? null;
     } else {
-      const [source] = await db
-        .select({ id: mangaSource.mangaId })
-        .from(mangaSource)
-        .where(
-          and(
-            eq(mangaSource.provider, "mangabaka"),
-            eq(mangaSource.externalId, reference.replace("mangabaka-", ""))
-          )
-        );
-      mangaId = source?.id ?? null;
+      const sourceReference = parseProviderReference(reference);
+      if (sourceReference) {
+        const [source] = await db
+          .select({ id: mangaSource.mangaId })
+          .from(mangaSource)
+          .where(
+            and(
+              eq(mangaSource.provider, sourceReference.provider),
+              eq(mangaSource.externalId, sourceReference.externalId)
+            )
+          );
+        mangaId = source?.id ?? null;
+      }
     }
     // A new work is catalog-validated, but rating/removal of known works needs no upstream call.
     if (mangaId === null && score !== null) {

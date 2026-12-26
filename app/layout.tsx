@@ -24,6 +24,16 @@ export default function RootLayout({
           <div id="content" tabIndex={-1}>
             {children}
           </div>
+          <footer className="wrap py-8 text-sm text-muted-foreground">
+            <a
+              href="https://mangabaka.org"
+              className="underline underline-offset-4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              catalog by mangabaka
+            </a>
+          </footer>
           <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>

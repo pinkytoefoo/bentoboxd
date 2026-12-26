@@ -17,6 +17,10 @@ test("comments enforce text, IDs, spoiler flags and ignore untrusted ownership",
     authorId: "victim",
   };
   assert.equal(commentInput.parse(input).body, "hello");
+  assert.equal(
+    commentInput.safeParse({ ...input, reference: "anilist-42" }).success,
+    true
+  );
   assert.equal(commentInput.parse(input).kind, "comment");
   assert.equal(commentInput.parse({ ...input, kind: "review" }).kind, "review");
   assert.equal(

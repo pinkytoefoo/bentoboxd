@@ -25,7 +25,7 @@ test("profile text and pins enforce boundaries without accepting a user identity
   const input = {
     displayName: "  Reader  ",
     bio: "  Hello\nworld  ",
-    pins: ["42", "mangabaka-5"],
+    pins: ["42", "anilist-5", "mangabaka-6"],
     userId: "someone-else",
   };
   const parsed = profileInput.parse(input);

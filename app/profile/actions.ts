@@ -35,10 +35,10 @@ export async function searchPinManga(query: string) {
     if (!(await allowed(session.user.id, "search")))
       return { error: "Please wait a minute before searching again." };
     const results = await searchManga({ query: query.trim(), perPage: 8 });
-    const externalIds = results.items.map(
-      (item) =>
-        item.sources.find((source) => source.provider === "mangabaka")!
-          .externalId
+    const externalIds = results.items.flatMap((item) =>
+      item.sources
+        .filter((source) => source.provider === "mangabaka")
+        .map((source) => source.externalId)
     );
     const existing = externalIds.length
       ? await db
@@ -55,13 +55,16 @@ export async function searchPinManga(query: string) {
       existing.map((source) => [source.externalId, source.mangaId])
     );
     return {
-      items: results.items.map((item) => ({
-        reference: String(
-          mapping.get(item.id.replace("mangabaka-", "")) ?? item.id
-        ),
-        title: item.title,
-        cover: item.cover,
-      })),
+      items: results.items.map((item) => {
+        const source = item.sources.find(
+          (candidate) => candidate.provider === "mangabaka"
+        );
+        return {
+          reference: String(mapping.get(source?.externalId ?? "") ?? item.id),
+          title: item.title,
+          cover: item.cover,
+        };
+      }),
     };
   } catch {
     return { error: "Manga search is unavailable. Please try again." };

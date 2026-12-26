@@ -17,6 +17,7 @@ import { getComments } from "@/lib/comments/queries";
 import { getReviews } from "@/lib/reviews/queries";
 import { Reviews } from "@/components/reviews";
 import { reviewCursor, type ReviewParams } from "@/lib/reviews/pagination";
+import { CATALOG_REFERENCE_PATTERN } from "@/lib/catalog/reference";
 import readingRoom from "@/app/reading-room.module.css";
 import { readingRoomDisplay } from "@/app/reading-room-font";
 import styles from "./manga-detail.module.css";
@@ -32,7 +33,7 @@ export default async function MangaPage({
 }: MangaPageProps) {
   const { id } = await params;
   const cursor = reviewCursor(await searchParams);
-  if (!/^(?:mangabaka-)?[1-9]\d*$/.test(id)) {
+  if (!CATALOG_REFERENCE_PATTERN.test(id)) {
     notFound();
   }
 
@@ -85,6 +86,18 @@ export default async function MangaPage({
     <main
       className={`${readingRoomDisplay.variable} ${readingRoom.readingRoom} ${styles.page}`}
     >
+      {manga.banner && (
+        <div className={styles.banner} aria-hidden="true">
+          <Image
+            src={manga.banner}
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className={styles.bannerImage}
+          />
+        </div>
+      )}
       <article
         className={styles.spread}
         aria-labelledby="manga-title"
@@ -200,17 +213,6 @@ export default async function MangaPage({
             </details>
           )}
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-            <p>
-              Metadata from{" "}
-              <a
-                className="underline"
-                href={manga.attribution.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {manga.attribution.name}
-              </a>
-            </p>
             {manga.score != null && (
               <p>
                 {manga.scoreSource} score {manga.score.toFixed(1)} / 10

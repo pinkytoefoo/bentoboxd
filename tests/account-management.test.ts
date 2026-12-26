@@ -59,6 +59,10 @@ test("login return paths cannot redirect to third-party sites", () => {
     loginReturnTo("/manga/mangabaka-3397#rating"),
     "/manga/mangabaka-3397#rating"
   );
+  assert.equal(
+    loginReturnTo("/manga/anilist-42#rating"),
+    "/manga/anilist-42#rating"
+  );
   assert.equal(loginReturnTo("/manga/42#reviews"), "/manga/42#reviews");
   assert.equal(
     loginReturnTo("/manga/42?next=https://example.com#elsewhere"),

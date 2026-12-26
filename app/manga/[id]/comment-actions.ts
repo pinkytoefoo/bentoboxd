@@ -22,6 +22,7 @@ import {
 } from "@/lib/comments/validation";
 import { getComments, getReplies } from "@/lib/comments/queries";
 import { writeComment } from "@/lib/comments/write";
+import { parseProviderReference } from "@/lib/catalog/reference";
 
 async function currentUser() {
   return (
@@ -63,15 +64,18 @@ async function resolveId(reference: string) {
     return row?.id ?? null;
   }
 
-  const [stored] = await db
-    .select({ id: mangaSource.mangaId })
-    .from(mangaSource)
-    .where(
-      and(
-        eq(mangaSource.provider, "mangabaka"),
-        eq(mangaSource.externalId, reference.replace("mangabaka-", ""))
-      )
-    );
+  const sourceReference = parseProviderReference(reference);
+  const [stored] = sourceReference
+    ? await db
+        .select({ id: mangaSource.mangaId })
+        .from(mangaSource)
+        .where(
+          and(
+            eq(mangaSource.provider, sourceReference.provider),
+            eq(mangaSource.externalId, sourceReference.externalId)
+          )
+        )
+    : [];
 
   if (stored) {
     return stored.id;

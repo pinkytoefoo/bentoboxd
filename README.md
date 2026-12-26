@@ -1,13 +1,20 @@
 # bentoboxd
 
-Install dependencies with `bun install --frozen-lockfile`. Bun's lockfile is the
-dependency source for builds and advisory checks.
+## VPS deployment
 
-Run `bun run test` for the unit and provider-contract suites. Run
-`bun run test:db` with `TEST_DATABASE_URL` set to a disposable PostgreSQL database
-whose role can create schemas. Use a separate database from `DATABASE_URL`.
-The account lifecycle suite, `bun run test:accounts:e2e`, also needs the test
-database to have the application's migrations.
+Docker Compose runs Postgres, applies the baseline Drizzle migration and all application migrations, then starts the production Next.js server.
+
+```sh
+cp .env.production.example .env.production
+# Edit .env.production. Set strong secrets, real domain, SMTP, and Discord values.
+docker compose up -d --build
+docker compose ps
+docker compose logs -f app
+```
+
+Put an HTTPS reverse proxy in front of `127.0.0.1:3000`. Set `BETTER_AUTH_URL` to the public HTTPS URL. Set Discord OAuth callback URL to `https://your-domain.example/api/auth/callback/discord`. Back up the `postgres_data` volume before upgrades.
+
+Deploy updates with `docker compose up -d --build`. The `migrate` service must complete before `app` starts. Never expose Postgres publicly.
 
 ## Library
 

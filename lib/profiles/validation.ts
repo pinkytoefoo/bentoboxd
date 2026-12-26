@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { CATALOG_REFERENCE_PATTERN } from "@/lib/catalog/reference";
 
 const reference = z
   .string()
   .max(64)
-  .regex(/^(?:mangabaka-)?[1-9]\d*$/);
+  .regex(CATALOG_REFERENCE_PATTERN);
 export const profileInput = z.object({
   displayName: z
     .string()

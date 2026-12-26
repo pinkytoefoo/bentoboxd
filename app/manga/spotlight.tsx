@@ -12,7 +12,11 @@ import styles from "./spotlight.module.css";
 export function Spotlight({
   items,
 }: {
-  items: (Manga & { description?: string; average?: number })[];
+  items: (Manga & {
+    description?: string;
+    average?: number;
+    scoreSource?: string;
+  })[];
 }) {
   const [index, setIndex] = useState(0);
   const current = index % items.length;
@@ -55,9 +59,9 @@ export function Spotlight({
           </p>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm">
             <CatalogRating average={manga.average} />
-            {manga.score != null && (
+            {manga.score != null && manga.scoreSource && (
               <span className="text-muted-foreground normal-case tabular-nums">
-                MangaBaka {manga.score.toFixed(1)} / 10
+                {manga.scoreSource} {manga.score.toFixed(1)} / 10
               </span>
             )}
           </div>

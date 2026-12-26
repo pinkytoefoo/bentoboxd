@@ -2,11 +2,12 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
 import { mangaRatingStats } from "@/drizzle/schemas/rating";
-import { catalogProvider, getManga } from "./index";
-import { CatalogError, type CatalogManga, type CatalogSource } from "./contract";
+import { catalogProvider } from "./index";
+import type { CatalogManga, CatalogSource } from "./contract";
+import { parseProviderReference } from "./reference";
 
 function sourceConditions(data: CatalogManga) {
-  // Only link the primary source and legacy AniList identity automatically.
+  // Link the catalog source returned by the sole active provider.
   return data.sources.map((s) =>
     and(
       eq(mangaSource.provider, s.provider),
@@ -29,37 +30,32 @@ export async function findLibraryManga(data: CatalogManga) {
 export async function resolveMangaPage(
   reference: string,
   database = db,
-  findBySource: (source: CatalogSource) => Promise<CatalogManga | null> = (
-    source
-  ) => catalogProvider.findBySource(source)
+  findBySource = (source: CatalogSource) =>
+    catalogProvider.findBySource(source)
 ) {
   if (/^[1-9]\d*$/.test(reference)) {
     const id = Number(reference);
     if (!Number.isSafeInteger(id) || id > 2147483647) return null;
-    const sources = await database
-      .select()
+    const [source] = await database
+      .select({
+        provider: mangaSource.provider,
+        externalId: mangaSource.externalId,
+      })
       .from(mangaSource)
-      .where(eq(mangaSource.mangaId, id))
-      .orderBy(
-        sql`case when ${mangaSource.provider} = 'mangabaka' then 0 else 1 end`,
-        mangaSource.provider,
-        mangaSource.externalId
+      .where(
+        and(
+          eq(mangaSource.mangaId, id),
+          eq(mangaSource.provider, "mangabaka")
+        )
       )
-      .limit(2);
-    let outage: CatalogError | undefined;
-    for (const source of sources) {
-      try {
-        const item = await findBySource(source);
-        if (item) return item;
-      } catch (error) {
-        if (!(error instanceof CatalogError)) throw error;
-        outage ??= error;
-      }
-    }
-    if (outage) throw outage;
-    return null;
+      .limit(1);
+    return source
+      ? findBySource(source)
+      : findBySource({ provider: "mangabaka", externalId: reference });
   }
-  return getManga(reference);
+  const source = parseProviderReference(reference);
+  if (!source) return null;
+  return source.provider === "mangabaka" ? findBySource(source) : null;
 }
 
 export async function ensureLibraryManga(data: CatalogManga) {
@@ -89,7 +85,7 @@ export async function ensureLibraryManga(data: CatalogManga) {
         .where(eq(manga.id, id));
     }
     for (const source of data.sources.filter((s) =>
-      ["mangabaka", "anilist"].includes(s.provider)
+      s.provider === "mangabaka"
     )) {
       await tx
         .insert(mangaSource)
