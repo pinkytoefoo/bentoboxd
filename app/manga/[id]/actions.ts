@@ -13,9 +13,10 @@ import {
   ensureLibraryManga,
   findLibraryManga,
 } from "@/lib/catalog/library";
+import { CATALOG_REFERENCE_PATTERN } from "@/lib/catalog/reference";
 
 const schema = z.object({
-  mangaId: z.string().regex(/^(?:mangabaka-)?[1-9]\d*$/),
+  mangaId: z.string().regex(CATALOG_REFERENCE_PATTERN),
   status: z.enum(STASH_STATUS),
 });
 

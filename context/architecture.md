@@ -2,7 +2,7 @@
 
 ## Current repository
 
-Current stack: Next.js App Router, React, TypeScript, Tailwind, Better Auth, Drizzle, and PostgreSQL via node-postgres. MangaBaka now supplies metadata through `lib/catalog`; `manga` uses stable internal IDs with provider mappings. Legacy AniList-based library rows keep their original internal IDs. manga_entry links a user to a manga, with status, favorite, and an unused nullable rating column. Removing a stash entry currently deletes that row.
+Current stack: Next.js App Router, React, TypeScript, Tailwind, Better Auth, Drizzle, and PostgreSQL via node-postgres. AniList supplies catalog metadata through `lib/catalog`; `manga` uses stable internal IDs with provider mappings. Legacy library rows keep their original internal IDs. manga_entry links a user to a manga, with status, favorite, and an unused nullable rating column. Removing a stash entry currently deletes that row.
 
 The profile dashboard and public profiles now use persistent customization, real ratings and library summaries. Profile editing uses a separate user_profile record and independent profile_pin rows. See [profiles.md](profiles.md) for implemented behavior and storage. Account security and visibility settings are separate future work.
 
@@ -32,13 +32,13 @@ A popular manga aggregate row can become a write hotspot. Start with transaction
 
 ## Catalog boundary — MVP decision
 
-Owner authorized prioritizing a noncommercial MVP. MangaBaka is selected and integrated under the common provider contract. Paid licensing is not a current development gate. See [catalog-provider.md](catalog-provider.md) for current behavior and ID rules. The following AniList findings explain the replacement and remain historical context.
+AniList is the current catalog API by owner decision. It supplies catalog metadata, external aggregate scores, covers, and banners. bentoboxd user ratings and community aggregates remain local and independent. See [catalog-provider.md](catalog-provider.md) for current behavior and ID rules.
 
-The current provider is not yet established as suitable for this product. AniList's published terms prohibit competing non-complementary anime/manga list or tracker services, including use of media data, and restrict mass collection. Commercial usage also has separate conditions. The revenue allowance is not permission to ignore the competing-service restriction.
+AniList's published terms raise a competing non-complementary anime/manga list or tracker restriction, including use of media data, and restrict mass collection. Commercial usage also has separate conditions. The product decision to use AniList does not resolve these terms or grant data/image rights.
 
 Source checked 2026-12-15: https://docs.anilist.co/guide/terms-of-use
 
-Before public launch, obtain explicit applicable permission or select a source whose terms support the product. Confirm metadata and image rights, allowed caching, attribution, and commercial use. Do not bulk import as a workaround.
+Before public launch, verify applicable permission and the metadata/image rights, caching, attribution, and commercial conditions. Do not bulk import as a workaround.
 
 Implemented boundary: internal manga identity plus provider mappings with unique (provider, external_id), including an additive migration for legacy rows. This keeps library references stable as providers change. Ratings will use internal IDs.
 

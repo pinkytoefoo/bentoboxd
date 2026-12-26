@@ -3,11 +3,12 @@ import { test } from "node:test";
 import { ratingInput, ratingSummary } from "../lib/ratings/validation";
 
 test("accepts exactly ten half-star units and null removal", () => {
-  for (let score = 1; score <= 10; score++)
-    assert.equal(
-      ratingInput.safeParse({ reference: "mangabaka-42", score }).success,
-      true
-    );
+  for (const reference of ["42", "anilist-42", "mangabaka-42"])
+    for (let score = 1; score <= 10; score++)
+      assert.equal(
+        ratingInput.safeParse({ reference, score }).success,
+        true
+      );
   assert.equal(
     ratingInput.safeParse({ reference: "42", score: null }).success,
     true
@@ -17,7 +18,7 @@ test("accepts exactly ten half-star units and null removal", () => {
       ratingInput.safeParse({ reference: "42", score }).success,
       false
     );
-  for (const reference of ["", "-1", "../42", "anilist-42"])
+  for (const reference of ["", "-1", "../42"])
     assert.equal(ratingInput.safeParse({ reference, score: 5 }).success, false);
 });
 

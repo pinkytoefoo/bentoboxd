@@ -12,7 +12,7 @@ import {
 import { CatalogError } from "../lib/catalog/contract.ts";
 import { resolveMangaPage } from "../lib/catalog/library.ts";
 
-test("catalog instances share a budget and a stored fallback preserves internal links", async () => {
+test("catalog instances share a budget and legacy IDs resolve only through AniList mappings", async () => {
   const name = `catalog_test_${randomUUID().replaceAll("-", "")}`;
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
@@ -51,18 +51,41 @@ test("catalog instances share a budget and a stored fallback preserves internal 
 
     await pool.query(`
       create table manga_source(provider text, external_id text, manga_id integer);
-      insert into manga_source values ('mangabaka', '7', 3), ('anilist', '42', 3);
+      insert into manga_source values
+        ('mangabaka', '7', 3),
+        ('anilist', '42', 3),
+        ('mangabaka', '8', 4);
     `);
-    const legacy = { id: "mangabaka-7", title: "Example" };
-    const missing = async ({ provider }) =>
-      provider === "anilist" ? null : legacy;
-    assert.equal(await resolveMangaPage("3", database, missing), legacy);
-    const outage = new CatalogError("Unavailable", 429);
-    const offline = async ({ provider }) => {
-      if (provider === "anilist") throw outage;
-      return legacy;
+    const resolvedSources = [];
+    const resolveSource = async (source) => {
+      resolvedSources.push(source);
+      return { id: `${source.provider}-${source.externalId}` };
     };
-    assert.equal(await resolveMangaPage("3", database, offline), legacy);
+    assert.deepEqual(
+      await resolveMangaPage("mangabaka-7", database, resolveSource),
+      { id: "anilist-42" }
+    );
+    assert.deepEqual(resolvedSources, [
+      { provider: "anilist", externalId: "42" },
+    ]);
+    assert.equal(
+      await resolveMangaPage("mangabaka-8", database, resolveSource),
+      null
+    );
+    assert.equal(
+      await resolveMangaPage("mangabaka-9", database, resolveSource),
+      null
+    );
+    assert.deepEqual(
+      await resolveMangaPage("anilist-42", database, resolveSource),
+      { id: "anilist-42" }
+    );
+    assert.deepEqual(
+      await resolveMangaPage("3", database, resolveSource),
+      { id: "anilist-42" }
+    );
+
+    const outage = new CatalogError("Unavailable", 429);
     await assert.rejects(
       resolveMangaPage("3", database, async ({ provider }) => {
         if (provider === "anilist") throw outage;

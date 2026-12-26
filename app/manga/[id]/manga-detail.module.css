@@ -1,8 +1,39 @@
 .page {
+  position: relative;
+  isolation: isolate;
   padding: clamp(1.5rem, 3.5vw, 2.75rem) var(--reader-gutter) 4rem;
 }
 
+.banner {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  block-size: clamp(16rem, 42vw, 30rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.banner::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--reader-paper) 62%, transparent),
+    var(--reader-paper)
+  );
+  content: "";
+}
+
+.bannerImage {
+  object-fit: cover;
+  object-position: center 30%;
+  filter: grayscale(1);
+  opacity: 0.2;
+}
+
 .spread {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: clamp(5.5rem, 28vw, 8.5rem) minmax(0, 1fr);
   grid-template-areas:

@@ -8,6 +8,25 @@ import {
   normalizeMedia,
   searchAniList,
 } from "../lib/catalog/providers/anilist";
+import {
+  CATALOG_REFERENCE_PATTERN,
+  parseProviderReference,
+} from "../lib/catalog/reference";
+
+test("catalog references preserve provider identity and accept both new and legacy formats", () => {
+  assert.deepEqual(parseProviderReference("anilist-42"), {
+    provider: "anilist",
+    externalId: "42",
+  });
+  assert.deepEqual(parseProviderReference("mangabaka-42"), {
+    provider: "mangabaka",
+    externalId: "42",
+  });
+  assert.equal(CATALOG_REFERENCE_PATTERN.test("anilist-42"), true);
+  assert.equal(CATALOG_REFERENCE_PATTERN.test("mangabaka-42"), true);
+  assert.equal(parseProviderReference("42"), null);
+  assert.equal(CATALOG_REFERENCE_PATTERN.test("../42"), false);
+});
 
 const sampleMedia = (overrides = {}) => ({
   id: 42,

@@ -2,7 +2,7 @@
 
 ## Delivery order
 
-1. **Catalog foundation (implemented):** MangaBaka behind a common provider contract; search/browse/details and internal identity mappings. Owner chose a noncommercial MVP before affiliate monetization. See [implementation](catalog-provider.md).
+1. **Catalog foundation (implemented):** AniList behind a common provider contract; search/browse/details and internal identity mappings. Owner chose a noncommercial MVP before affiliate monetization. Confirm applicable AniList terms before public launch. See [implementation](catalog-provider.md).
 2. **Ratings (implemented):** five stars with half-star increments; separate ratings, triggers/backfill, authenticated controls, community averages/distributions and paginated profile shelves. Database tests cover concurrency, rollback and deletion; see [ratings.md](ratings.md).
 3. **Profiles and library:** customization and four ordered favorites are implemented and browser-verified; see [profiles.md](profiles.md). Profile rating shelves and summaries use real data. Full saved-manga management, status filtering, and pagination are implemented; see [library.md](library.md). Email verification, recovery, private account controls, and deletion are implemented; see [accounts.md](accounts.md). Additional visibility settings remain future work.
 4. **Private MVP pilot:** complete discovery/detail flow, selected official destinations, disclosures, usable empty/error states, backups, and account controls. Gather feedback on return visits and profile sharing.
@@ -33,7 +33,7 @@ The admin moderation dashboard and local flag-only checks for profanity, duplica
 
 ## Open choices
 
-- Primary catalog source selected: MangaBaka. Commercial rollout and any additional providers remain future decisions.
+- Primary catalog source selected: AniList. The previous MangaBaka selection is superseded; additional providers and commercial rollout remain future decisions.
 - Rating scale is confirmed and implemented: five stars with half-star increments. Initial catalog scope/languages remain a launch choice.
 - Confirm library visibility defaults and interaction with public ratings. Avoid promising rating privacy without excluding private votes from public counts, feeds, and profile queries consistently.
 - Choose initial supported regions and affiliate programs; validate each program's requirements and link behavior.
