@@ -17,6 +17,7 @@
     "db:push": "bunx drizzle-kit push",
     "db:studio": "bunx drizzle-kit studio",
     "db:migrate": "bunx drizzle-kit migrate",
+    "db:migrate:production": "node scripts/migrate-production.mjs",
     "db:migrate:catalog": "node scripts/migrate-catalog.mjs",
     "db:migrate:ratings": "node scripts/migrate-ratings.mjs",
     "db:migrate:profiles": "node scripts/migrate-profiles.mjs",

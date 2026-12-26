@@ -112,7 +112,7 @@ export function normalizeSeries(series: Series): CatalogManga {
   const year = Number(series.published?.start_date?.slice(0, 4));
   const tags = series.tags_v2 ?? [];
   return {
-    id: `mangabaka-${series.id}`,
+    id: String(series.id),
     title,
     cover,
     banner: "",

@@ -166,13 +166,6 @@ export default async function SearchPage({
           )}
         </nav>
       )}
-      <p className="text-sm text-muted-foreground">
-        Catalog by{" "}
-        <a href="https://mangabaka.org" className="underline">
-          MangaBaka
-        </a>
-        .
-      </p>
     </main>
   );
 }

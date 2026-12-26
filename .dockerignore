@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.dev-mail
+.env*
+coverage
+*.log
+Dockerfile
+docker-compose*.yml
+README.md
+audit
+context
+tests
+src

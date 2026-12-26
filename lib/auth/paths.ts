@@ -7,7 +7,7 @@ export function loginReturnTo(input: unknown) {
   )
     return "/manga";
   const url = new URL(input, "https://local.invalid");
-  if (/^\/manga\/(?:mangabaka-)?[1-9]\d*$/.test(url.pathname)) {
+  if (/^\/manga\/[1-9]\d*$/.test(url.pathname)) {
     const section = ["#rating", "#reviews", "#comments"].includes(url.hash)
       ? url.hash
       : "";

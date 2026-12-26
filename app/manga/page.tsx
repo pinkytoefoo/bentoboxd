@@ -40,7 +40,16 @@ export default async function HomePage() {
         {features.length > 0 && (
           <Spotlight
             items={features.map(
-              ({ id, title, year, cover, description, genres, score }) => ({
+              ({
+                id,
+                title,
+                year,
+                cover,
+                description,
+                genres,
+                score,
+                scoreSource,
+              }) => ({
                 id,
                 title,
                 year,
@@ -48,6 +57,7 @@ export default async function HomePage() {
                 description: description?.split(/^---+$/m)[0].slice(0, 500),
                 genres,
                 score,
+                scoreSource,
                 average: averages.get(id),
               })
             )}
@@ -86,12 +96,6 @@ export default async function HomePage() {
             )}
           </section>
         ))}
-        <p className="text-sm text-muted-foreground">
-          Catalog by{" "}
-          <a href="https://mangabaka.org" className="underline">
-            MangaBaka
-          </a>
-        </p>
       </div>
     </main>
   );

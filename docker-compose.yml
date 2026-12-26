@@ -1,10 +1,47 @@
 services:
   db:
-    image: postgres
-    restart: always
-    ports:
-      - 8081:5432
+    image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: mysecretpassword
-      POSTGRES_DB: local
+      POSTGRES_DB: ${POSTGRES_DB:-bentoboxd}
+      POSTGRES_USER: ${POSTGRES_USER:-bentoboxd}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    restart: "no"
+    env_file: .env.production
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "npx drizzle-kit migrate && node scripts/migrate-production.mjs"]
+
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/manga').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  postgres_data:

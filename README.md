@@ -1,5 +1,21 @@
 # bentoboxd
 
+## VPS deployment
+
+Docker Compose runs Postgres, applies the baseline Drizzle migration and all application migrations, then starts the production Next.js server.
+
+```sh
+cp .env.production.example .env.production
+# Edit .env.production. Set strong secrets, real domain, SMTP, and Discord values.
+docker compose up -d --build
+docker compose ps
+docker compose logs -f app
+```
+
+Put an HTTPS reverse proxy in front of `127.0.0.1:3000`. Set `BETTER_AUTH_URL` to the public HTTPS URL. Set Discord OAuth callback URL to `https://your-domain.example/api/auth/callback/discord`. Back up the `postgres_data` volume before upgrades.
+
+Deploy updates with `docker compose up -d --build`. The `migrate` service must complete before `app` starts. Never expose Postgres publicly.
+
 ## Library
 
 Signed-in users can manage all saved manga at `/library`, filter by reading status, change status or remove entries, and navigate 24 entries per page. Removing a save preserves ratings and favorites. Run `npm run db:migrate:library` for each database. Tests: `npm run test:library` and `npm run test:library:db`. See [library behavior and validation](context/library.md).

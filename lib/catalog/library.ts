@@ -2,11 +2,12 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@/drizzle/db";
 import { manga, mangaSource } from "@/drizzle/schemas/manga";
 import { mangaRatingStats } from "@/drizzle/schemas/rating";
-import { catalogProvider, getManga } from "./index";
-import type { CatalogManga } from "./contract";
+import { catalogProvider } from "./index";
+import type { CatalogManga, CatalogSource } from "./contract";
+import { parseProviderReference } from "./reference";
 
 function sourceConditions(data: CatalogManga) {
-  // Only link the primary source and legacy AniList identity automatically.
+  // Link the catalog source returned by the sole active provider.
   return data.sources.map((s) =>
     and(
       eq(mangaSource.provider, s.provider),
@@ -26,22 +27,35 @@ export async function findLibraryManga(data: CatalogManga) {
   return ids[0] ?? null;
 }
 
-export async function resolveMangaPage(reference: string) {
+export async function resolveMangaPage(
+  reference: string,
+  database = db,
+  findBySource = (source: CatalogSource) =>
+    catalogProvider.findBySource(source)
+) {
   if (/^[1-9]\d*$/.test(reference)) {
     const id = Number(reference);
     if (!Number.isSafeInteger(id) || id > 2147483647) return null;
-    const [source] = await db
-      .select()
+    const [source] = await database
+      .select({
+        provider: mangaSource.provider,
+        externalId: mangaSource.externalId,
+      })
       .from(mangaSource)
-      .where(eq(mangaSource.mangaId, id))
-      .orderBy(
-        sql`case when ${mangaSource.provider} = 'mangabaka' then 0 else 1 end`,
-        mangaSource.provider
+      .where(
+        and(
+          eq(mangaSource.mangaId, id),
+          eq(mangaSource.provider, "mangabaka")
+        )
       )
       .limit(1);
-    return source ? catalogProvider.findBySource(source) : null;
+    return source
+      ? findBySource(source)
+      : findBySource({ provider: "mangabaka", externalId: reference });
   }
-  return getManga(reference);
+  const source = parseProviderReference(reference);
+  if (!source) return null;
+  return source.provider === "mangabaka" ? findBySource(source) : null;
 }
 
 export async function ensureLibraryManga(data: CatalogManga) {
@@ -71,7 +85,7 @@ export async function ensureLibraryManga(data: CatalogManga) {
         .where(eq(manga.id, id));
     }
     for (const source of data.sources.filter((s) =>
-      ["mangabaka", "anilist"].includes(s.provider)
+      s.provider === "mangabaka"
     )) {
       await tx
         .insert(mangaSource)
